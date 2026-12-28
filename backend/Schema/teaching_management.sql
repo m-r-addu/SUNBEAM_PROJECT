@@ -81,7 +81,7 @@ CREATE TABLE teaching_logs (
 
 -- DEMO DATA: replace placeholder passwords with bcrypt hashes before login.
 INSERT INTO users (user_id,name,email,password,phone,designation,role,status) VALUES
-(1,'Admin User','admin@example.com','REPLACE_WITH_BCRYPT_HASH','9876543210','System Administrator','admin','active'),
+(1,'Admin User','admin@example.com','$2b$10$j4UH0l3xz0umXoiNdvytDO1IqQeYa7MlLEkkEzEHFOUfMFljbuM06','9876543210','System Administrator','admin','active'),
 (2,'Rahul Patil','rahul@example.com','REPLACE_WITH_BCRYPT_HASH','9876543211','Assistant Professor','staff','active'),
 (3,'Priya Shah','priya@example.com','REPLACE_WITH_BCRYPT_HASH','9876543212','Head of Department','reviewer','active');
 

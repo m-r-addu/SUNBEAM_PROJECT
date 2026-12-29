@@ -166,27 +166,3 @@ VALUES
     'Array operations, string manipulation and problem solving',
     12
 );
-
-INSERT INTO schedules (schedule_id,course_id,module_id,staff_id,schedule_date,start_time,end_time,session_type,topic,status,created_by) VALUES
-(1,1,1,2,'2026-02-02','09:00:00','10:00:00','lecture','SQL DDL','completed',1),
-(2,2,2,2,'2026-02-03','09:00:00','10:00:00','lecture','Linear Regression','completed',1),
-(3,3,3,2,'2026-02-04','09:00:00','10:00:00','lecture','Neural Network Basics','completed',1),
-(4,4,4,2,'2026-02-05','09:00:00','10:00:00','lecture','TCP and UDP','completed',1),
-(5,5,5,2,'2026-02-06','09:00:00','10:00:00','lecture','Process Scheduling','completed',1),
-(6,6,6,2,'2026-02-09','09:00:00','10:00:00','practical','Array Operations','completed',1),
-(7,7,7,2,'2026-02-10','09:00:00','10:00:00','practical','JavaScript Functions','completed',1),
-(8,8,8,2,'2026-02-11','09:00:00','10:00:00','lecture','Unit Testing','completed',1),
-(9,9,9,2,'2026-02-12','09:00:00','10:00:00','lecture','Cloud Service Models','completed',1),
-(10,10,10,2,'2026-02-13','09:00:00','10:00:00','lecture','Network Threats','completed',1);
-
-INSERT INTO teaching_logs (log_id,schedule_id,staff_id,topics_covered,actual_start_time,actual_end_time,hours_completed,remarks,status,reviewed_by,rejection_reason,reviewed_at,submitted_at) VALUES
-(1,1,2,'CREATE, ALTER and DROP','09:00:00','10:00:00',1.00,'Session completed','approved',3,NULL,'2026-02-02 12:00:00','2026-02-02 10:30:00'),
-(2,2,2,'Linear regression and examples','09:00:00','10:00:00',1.00,'Session completed','approved',3,NULL,'2026-02-03 12:00:00','2026-02-03 10:30:00'),
-(3,3,2,'Neurons and activation functions','09:00:00','10:00:00',1.00,'Session completed','approved',3,NULL,'2026-02-04 12:00:00','2026-02-04 10:30:00'),
-(4,4,2,'TCP and UDP differences','09:00:00','10:00:00',1.00,'Session completed','approved',3,NULL,'2026-02-05 12:00:00','2026-02-05 10:30:00'),
-(5,5,2,'FCFS and SJF scheduling','09:00:00','10:00:00',1.00,'Session completed','approved',3,NULL,'2026-02-06 12:00:00','2026-02-06 10:30:00'),
-(6,6,2,'Array traversal and insertion','09:00:00','10:00:00',1.00,'Practical completed','approved',3,NULL,'2026-02-09 12:00:00','2026-02-09 10:30:00'),
-(7,7,2,'Functions and arrow functions','09:00:00','10:00:00',1.00,'Practical completed','approved',3,NULL,'2026-02-10 12:00:00','2026-02-10 10:30:00'),
-(8,8,2,'Unit testing and assertions','09:00:00','10:00:00',1.00,'Session completed','approved',3,NULL,'2026-02-11 12:00:00','2026-02-11 10:30:00'),
-(9,9,2,'IaaS, PaaS and SaaS','09:00:00','10:00:00',1.00,'Session completed','pending',NULL,NULL,NULL,'2026-02-12 10:30:00'),
-(10,10,2,'Malware and phishing','09:00:00','10:00:00',1.00,'Needs additional details','rejected',3,'Please include the practical examples.','2026-02-13 12:00:00','2026-02-13 10:30:00');

@@ -47,7 +47,7 @@ CREATE TABLE schedules (
  end_time TIME NOT NULL,
  session_type ENUM('theory','practical','lab') NOT NULL,
  topic VARCHAR(255),
- status status ENUM('scheduled','completed','cancelled','missed') DEFAULT 'scheduled',
+ status ENUM('scheduled','completed','cancelled','missed') DEFAULT 'scheduled',
  created_by INT NOT NULL,
  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT fk_schedule_course FOREIGN KEY(course_id) REFERENCES courses(course_id),
@@ -81,7 +81,7 @@ CREATE TABLE teaching_logs (
 
 -- DEMO DATA: replace placeholder passwords with bcrypt hashes before login.
 INSERT INTO users (user_id,name,email,password,phone,designation,role,status) VALUES
-(1,'Admin User','admin@example.com','$2b$10$j4UH0l3xz0umXoiNdvytDO1IqQeYa7MlLEkkEzEHFOUfMFljbuM06','9876543210','System Administrator','admin','active'),
+(1,'Admin User','admin@example.com','$2b$10$j4UH0l3xz0umXoiNdvytDO1IqQeYa7MlLEkkEzEHFOUfMFljbuM06','9876543210','System Administrator','admin','active');
 
 INSERT INTO courses
 (

@@ -67,14 +67,14 @@ router.post(
                 `INSERT INTO courses
                 (course_name, description, start_date, end_date,
                  total_planned_hours, status)
-                VALUES (?, ?, ?, ?, ?, ?)`,
+                VALUES (?, ?, ?, ?, ?,?)`,
                 [
                     course_name,
                     description,
                     start_date,
                     end_date,
                     total_planned_hours,
-                    "active"
+                    "upcoming"
                 ]
             );
 
@@ -88,7 +88,7 @@ router.post(
                     start_date,
                     end_date,
                     total_planned_hours,
-                    status: "active"
+                    status: "upcoming"
                 }
             });
 
@@ -290,86 +290,53 @@ router.delete(
   authenticate,
   authorizeRoles("admin"),
   async (req, res) => {
+
     const { courseId } = req.params;
-    let connection;
 
     try {
-      connection = await db.getConnection();
-
-      // Start transaction
-      await connection.beginTransaction();
 
       // Check whether course exists
-      const [courses] = await connection.query(
+      const [courses] = await db.query(
         "SELECT * FROM courses WHERE course_id = ?",
         [courseId]
       );
 
       if (courses.length === 0) {
-        await connection.rollback();
-
         return res.status(404).json({
           success: false,
           message: "Course not found"
         });
       }
 
-      // Step 1: Delete teaching logs
-      await connection.query(
-        `DELETE FROM teaching_logs
-         WHERE schedule_id IN (
-             SELECT schedule_id
-             FROM schedules
-             WHERE course_id = ?
-         )`,
-        [courseId]
-      );
-
-      // Step 2: Delete schedules
-      await connection.query(
-        "DELETE FROM schedules WHERE course_id = ?",
-        [courseId]
-      );
-
-      // Step 3: Delete modules
-      await connection.query(
-        "DELETE FROM modules WHERE course_id = ?",
-        [courseId]
-      );
-
-      // Step 4: Delete course
-      await connection.query(
+      // Delete only the course
+      await db.query(
         "DELETE FROM courses WHERE course_id = ?",
         [courseId]
       );
 
-      // Save all changes
-      await connection.commit();
-
       return res.status(200).json({
         success: true,
-        message: "Course and related records deleted successfully"
+        message: "Course deleted successfully"
       });
 
     } catch (error) {
 
-      if (connection) {
-        await connection.rollback();
-      }
-
       console.log(error);
+
+      // Foreign key constraint error
+      if (error.code === "ER_ROW_IS_REFERENCED_2") {
+        return res.status(409).json({
+          success: false,
+          message:
+            "Cannot delete course because dependent modules, schedules or weekly plans exist. Delete them first."
+        });
+      }
 
       return res.status(500).json({
         success: false,
         message: "Failed to delete course",
         error: error.message
       });
-
-    } finally {
-
-      if (connection) {
-        connection.release();
-      }
     }
   }
 );

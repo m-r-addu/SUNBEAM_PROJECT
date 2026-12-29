@@ -314,83 +314,51 @@ router.delete(
     async (req, res) => {
 
         const { moduleId } = req.params;
-        let connection;
 
         try {
 
-            // Get connection from pool
-            connection = await db.getConnection();
-
-            // Start transaction
-            await connection.beginTransaction();
-
             // Check whether module exists
-            const [modules] = await connection.query(
+            const [modules] = await db.query(
                 "SELECT * FROM modules WHERE module_id = ?",
                 [moduleId]
             );
 
             if (modules.length === 0) {
-                await connection.rollback();
-
                 return res.status(404).json({
                     success: false,
                     message: "Module not found"
                 });
             }
 
-            // Step 1: Delete related teaching logs
-            await connection.query(
-                `DELETE FROM teaching_logs
-                 WHERE schedule_id IN (
-                     SELECT schedule_id
-                     FROM schedules
-                     WHERE module_id = ?
-                 )`,
-                [moduleId]
-            );
-
-            // Step 2: Delete related schedules
-            await connection.query(
-                "DELETE FROM schedules WHERE module_id = ?",
-                [moduleId]
-            );
-
-            // Step 3: Delete module
-            await connection.query(
+            // Delete only the module
+            await db.query(
                 "DELETE FROM modules WHERE module_id = ?",
                 [moduleId]
             );
 
-            // Save all changes permanently
-            await connection.commit();
-
             return res.status(200).json({
                 success: true,
-                message: "Module and related records deleted successfully"
+                message: "Module deleted successfully"
             });
 
         } catch (error) {
 
-            // Undo all changes if any query fails
-            if (connection) {
-                await connection.rollback();
-            }
-
             console.log(error);
+
+            // Foreign key constraint error
+            if (error.code === "ER_ROW_IS_REFERENCED_2") {
+                return res.status(409).json({
+                    success: false,
+                    message:
+                        "Cannot delete module because dependent schedules or weekly plans exist. Delete them first."
+                });
+            }
 
             return res.status(500).json({
                 success: false,
                 message: "Failed to delete module",
                 error: error.message
             });
-
-        } finally {
-
-            // Return connection to pool
-            if (connection) {
-                connection.release();
-            }
         }
     }
 );

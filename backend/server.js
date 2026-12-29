@@ -45,6 +45,7 @@ app.get("/test-db", async (req, res) => {
 // Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/staff", require("./routes/staffRoutes"));
+app.use("/api/course", require("./routes/courseRoutes"));
 
 // Any logged-in user
 app.get("/api/profile", authenticate, (req, res) => {

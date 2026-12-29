@@ -166,4 +166,7 @@ VALUES
     'Array operations, string manipulation and problem solving',
     12
 );
+<<<<<<< HEAD
 
+=======
+>>>>>>> f5e149b516490ab9c6738a1e925e48ec51594d2d

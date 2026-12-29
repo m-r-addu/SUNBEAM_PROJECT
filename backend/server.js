@@ -4,7 +4,6 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const db = require("./utils/db");
-const createAdmin = require("./utils/createAdmin");
 const authRoutes = require("./routes/authRoutes");
 
 const {
@@ -119,7 +118,6 @@ const startServer = async () => {
         console.log("MySQL connected successfully.");
 
         // Create default admin if not present
-        await createAdmin();
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

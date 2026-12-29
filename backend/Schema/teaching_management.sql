@@ -21,7 +21,7 @@ CREATE TABLE courses (
  start_date DATE NOT NULL,
  end_date DATE NOT NULL,
  total_planned_hours DECIMAL(8,2) NOT NULL,
- status ENUM('planned','active','completed','cancelled') DEFAULT 'planned',
+ status ENUM('upcoming','ongoing','completed') DEFAULT 'upcoming',
  CHECK (end_date >= start_date),
  CHECK (total_planned_hours >= 0)
 ) ENGINE=InnoDB;
@@ -32,7 +32,7 @@ CREATE TABLE modules (
  module_name VARCHAR(150) NOT NULL,
  description TEXT,
  planned_hours DECIMAL(8,2) NOT NULL,
- status ENUM('pending','in_progress','completed') DEFAULT 'pending',
+ status ENUM('upcoming','ongoing','completed') DEFAULT 'upcoming',
  CONSTRAINT fk_module_course FOREIGN KEY(course_id) REFERENCES courses(course_id),
  CHECK (planned_hours >= 0)
 ) ENGINE=InnoDB;
@@ -45,9 +45,9 @@ CREATE TABLE schedules (
  schedule_date DATE NOT NULL,
  start_time TIME NOT NULL,
  end_time TIME NOT NULL,
- session_type ENUM('lecture','practical','tutorial','lab','workshop') NOT NULL,
+ session_type ENUM('theory','practical','lab') NOT NULL,
  topic VARCHAR(255),
- status ENUM('scheduled','completed','cancelled','rescheduled') DEFAULT 'scheduled',
+ status status ENUM('scheduled','completed','cancelled','missed') DEFAULT 'scheduled',
  created_by INT NOT NULL,
  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT fk_schedule_course FOREIGN KEY(course_id) REFERENCES courses(course_id),
@@ -82,32 +82,90 @@ CREATE TABLE teaching_logs (
 -- DEMO DATA: replace placeholder passwords with bcrypt hashes before login.
 INSERT INTO users (user_id,name,email,password,phone,designation,role,status) VALUES
 (1,'Admin User','admin@example.com','$2b$10$j4UH0l3xz0umXoiNdvytDO1IqQeYa7MlLEkkEzEHFOUfMFljbuM06','9876543210','System Administrator','admin','active'),
-(2,'Rahul Patil','rahul@example.com','REPLACE_WITH_BCRYPT_HASH','9876543211','Assistant Professor','staff','active'),
-(3,'Priya Shah','priya@example.com','REPLACE_WITH_BCRYPT_HASH','9876543212','Head of Department','reviewer','active');
 
-INSERT INTO courses (course_id,course_name,description,start_date,end_date,total_planned_hours,status) VALUES
-(1,'Database Engineering','Relational databases and SQL','2026-01-05','2026-05-30',60,'active'),
-(2,'Machine Learning','Machine learning fundamentals','2026-01-05','2026-05-30',60,'active'),
-(3,'Deep Learning','Neural networks','2026-01-05','2026-05-30',60,'active'),
-(4,'Computer Networks','Networking fundamentals','2026-01-05','2026-05-30',60,'active'),
-(5,'Operating Systems','Process and memory management','2026-01-05','2026-05-30',60,'active'),
-(6,'Data Structures','Arrays, trees and graphs','2026-01-05','2026-05-30',60,'active'),
-(7,'Web Development','Frontend and backend development','2026-01-05','2026-05-30',60,'active'),
-(8,'Software Engineering','Software design and testing','2026-01-05','2026-05-30',60,'active'),
-(9,'Cloud Computing','Cloud services and deployment','2026-01-05','2026-05-30',60,'active'),
-(10,'Cyber Security','Security fundamentals','2026-01-05','2026-05-30',60,'active');
+INSERT INTO courses
+(
+    course_name,
+    description,
+    start_date,
+    end_date,
+    total_planned_hours
+)
+VALUES
+(
+    'Artificial Intelligence',
+    'Introduction to Artificial Intelligence',
+    '2026-01-05',
+    '2026-05-30',
+    60
+),
+(
+    'Machine Learning',
+    'Introduction to Machine Learning algorithms and applications',
+    '2026-01-05',
+    '2026-05-30',
+    60
+),
+(
+    'Web Development',
+    'Frontend and backend web development using modern technologies',
+    '2026-01-05',
+    '2026-05-30',
+    80
+),
+(
+    'Database Engineering',
+    'Introduction to DBMS, SQL, database design and transactions',
+    '2026-01-05',
+    '2026-05-30',
+    50
+),
+(
+    'Data Structures and Algorithms',
+    'Introduction to data structures, algorithms and problem solving',
+    '2026-01-05',
+    '2026-05-30',
+    70
+);
 
-INSERT INTO modules (module_id,course_id,module_name,description,planned_hours,status) VALUES
-(1,1,'SQL Fundamentals','DDL and DML',20,'completed'),
-(2,2,'Regression','Linear and logistic regression',20,'completed'),
-(3,3,'Neural Networks','Artificial neural networks',20,'completed'),
-(4,4,'Transport Layer','TCP and UDP',20,'completed'),
-(5,5,'Process Management','Processes and scheduling',20,'completed'),
-(6,6,'Arrays and Strings','Array and string operations',20,'completed'),
-(7,7,'JavaScript Basics','Variables and functions',20,'completed'),
-(8,8,'Software Testing','Testing techniques',20,'completed'),
-(9,9,'Cloud Basics','Cloud service models',20,'completed'),
-(10,10,'Network Security','Security threats and defenses',20,'completed');
+INSERT INTO modules
+(
+    course_id,
+    module_name,
+    description,
+    planned_hours
+)
+VALUES
+(
+    1,
+    'Introduction to Artificial Intelligence',
+    'Fundamentals, history and applications of Artificial Intelligence',
+    10
+),
+(
+    2,
+    'Supervised Learning',
+    'Introduction to regression, classification and supervised learning algorithms',
+    12
+),
+(
+    3,
+    'HTML and CSS',
+    'Fundamentals of HTML, CSS and responsive web design',
+    15
+),
+(
+    4,
+    'Introduction to DBMS',
+    'Database concepts, database architecture and data models',
+    10
+),
+(
+    5,
+    'Arrays and Strings',
+    'Array operations, string manipulation and problem solving',
+    12
+);
 
 INSERT INTO schedules (schedule_id,course_id,module_id,staff_id,schedule_date,start_time,end_time,session_type,topic,status,created_by) VALUES
 (1,1,1,2,'2026-02-02','09:00:00','10:00:00','lecture','SQL DDL','completed',1),

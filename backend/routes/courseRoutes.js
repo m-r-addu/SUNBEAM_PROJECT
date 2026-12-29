@@ -104,7 +104,7 @@ router.post(
 router.get(
     "/all",
     authenticate,
-    authorizeRoles("admin"),
+    authorizeRoles("admin","staff"),
     async (req, res) => {
         try {
             const [courses] = await db.query(
@@ -137,7 +137,7 @@ router.get(
 router.get(
     "/:courseId",
     authenticate,
-    authorizeRoles("admin"),
+    authorizeRoles("admin","staff"),
     async (req, res) => {
         try {
             const { courseId } = req.params;

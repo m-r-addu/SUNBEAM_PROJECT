@@ -4,7 +4,6 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const db = require("./utils/db");
-const createAdmin = require("./utils/createAdmin");
 const authRoutes = require("./routes/authRoutes");
 
 const {
@@ -45,6 +44,7 @@ app.get("/test-db", async (req, res) => {
 // Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/staff", require("./routes/staffRoutes"));
+app.use("/api/course", require("./routes/courseRoutes"));
 
 // Any logged-in user
 app.get("/api/profile", authenticate, (req, res) => {
@@ -118,7 +118,6 @@ const startServer = async () => {
         console.log("MySQL connected successfully.");
 
         // Create default admin if not present
-        await createAdmin();
 
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

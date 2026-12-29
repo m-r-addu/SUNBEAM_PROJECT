@@ -9,7 +9,8 @@ const db = mysql.createPool({
             password: process.env.DB_PASSWORD,
             database: process.env.DB_APPDB,
             connectionLimit: 10,
-            waitForConnections: true
+            waitForConnections: true,
+            allowPublicKeyRetrieval: true
         })
 // export the symbols to access outside this file
 module.exports = db

@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import Header from "../components/header";
 import {
   Search,
   Star,
@@ -269,6 +270,7 @@ export default function Courses() {
 
   return (
     <div className="ch-courses-page">
+      <Header/>
 
       {/* Hero Section */}
       <section className="ch-hero">

@@ -1,3 +1,7 @@
+import Header from "../components/header"
 export default function Feature() {
-  return <h1>Features</h1>;
+  return <>
+    <Header/>
+  </>
+    
 }

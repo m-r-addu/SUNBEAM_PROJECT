@@ -47,6 +47,8 @@ app.use("/api/staff", require("./routes/staffRoutes"));
 app.use("/api/course", require("./routes/courseRoutes"));
 app.use("/api/module", require("./routes/moduleRoutes"));
 app.use("/api/schedule", require("./routes/scheduleRoutes"));
+app.use("/api/logs",require("./routes/teachingLogRoutes"));
+app.use("/api/dashboard",require("./routes/dashboardRoutes"));
 
 // Any logged-in user
 app.get("/api/profile", authenticate, (req, res) => {

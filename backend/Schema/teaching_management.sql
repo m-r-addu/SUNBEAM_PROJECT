@@ -79,6 +79,46 @@ CREATE TABLE teaching_logs (
  CHECK (hours_completed >= 0)
 ) ENGINE=InnoDB;
 
+CREATE TABLE weekly_schedules (
+
+    weekly_schedule_id INT PRIMARY KEY AUTO_INCREMENT,
+
+    course_id INT NOT NULL,
+
+    module_id INT NOT NULL,
+
+    start_date DATE NOT NULL,
+
+    end_date DATE NOT NULL,
+
+    working_days JSON NOT NULL,
+
+    sessions JSON NOT NULL,
+
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_weekly_course
+        FOREIGN KEY (course_id)
+        REFERENCES courses(course_id),
+
+    CONSTRAINT fk_weekly_module_course
+        FOREIGN KEY (course_id, module_id)
+        REFERENCES modules(course_id, module_id),
+
+    CONSTRAINT chk_weekly_dates
+        CHECK (end_date >= start_date),
+
+    CONSTRAINT chk_working_days_array
+        CHECK (JSON_TYPE(working_days) = 'ARRAY'),
+
+    CONSTRAINT chk_sessions_array
+        CHECK (JSON_TYPE(sessions) = 'ARRAY')
+
+) ENGINE=InnoDB;
+
 -- DEMO DATA: replace placeholder passwords with bcrypt hashes before login.
 INSERT INTO users (user_id,name,email,password,phone,designation,role,status) VALUES
 (1,'Admin User','admin@example.com','$2b$10$j4UH0l3xz0umXoiNdvytDO1IqQeYa7MlLEkkEzEHFOUfMFljbuM06','9876543210','System Administrator','admin','active');

@@ -22,11 +22,6 @@ function Header() {
   const [darkMode, setDarkMode] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const toggleTheme = () => {
-    setDarkMode(!darkMode);
-    document.documentElement.classList.toggle("dark");
-  };
-
   return (
     <header className="header">
       <div className="header-container">
@@ -81,15 +76,6 @@ function Header() {
 
         {/* Desktop Actions */}
         <div className="header-actions">
-
-          <button
-            type="button"
-            className="theme-btn"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-          >
-            {darkMode ? <Moon size={24} /> : <Sun size={24} />}
-          </button>
 
           <Link to="/login" className="login-btn">
             Login

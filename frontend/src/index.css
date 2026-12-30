@@ -1,21 +1,64 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    }
 
-body {
-  font-family: "Inter", sans-serif;
-  background: #f8f7ff;
-  color: #101638;
-}
+    :root {
+    /* Background Colors */
+    --bg-primary: #f6f4fe;
+    --bg-navbar: #f1f1fe;
+    --bg-card: #f7f6fe;
+    --bg-lavender: #e3defd;
+    --bg-white: #ffffff;
 
-button,
-a {
-  font-family: inherit;
-}
+    /* Brand Colors */
+    --primary: #5821e6;
+    --primary-dark: #4214ca;
+    --primary-light: #713cf5;
 
-body:has(.dark) {
-  background: #15132b;
-  color: #ffffff;
-}
+    /* Text Colors */
+    --text-heading: #10183f;
+    --text-primary: #151a3f;
+    --text-secondary: #424b70;
+    --text-white: #ffffff;
+
+    /* Border and Shadow */
+    --border-color: #e9e6f5;
+    --shadow-color: rgba(67, 38, 140, 0.12);
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(
+        135deg,
+        #713cf5,
+        #4214ca
+    );
+
+    --gradient-background: linear-gradient(
+        135deg,
+        #f6f4fe,
+        #e9e7ff
+    );
+
+    --gradient-purple: linear-gradient(
+        135deg,
+        #bba6ff,
+        #713cf5
+    );
+    }
+
+    body {
+    font-family: "Inter", sans-serif;
+    background: #f8f7ff;
+    color: #101638;
+    }
+
+    button,
+    a {
+    font-family: inherit;
+    }
+
+    body:has(.dark) {
+    background: #15132b;
+    color: #ffffff;
+    }

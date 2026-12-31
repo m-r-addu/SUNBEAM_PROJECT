@@ -635,4 +635,421 @@ router.delete(
     }
 );
 
+router.post(
+    "/weekly/add",
+    authenticate,
+    authorizeRoles("admin"),
+    async (req, res) => {
+
+        const {
+            courseId,
+            moduleId,
+            startDate,
+            endDate,
+            workingDays,
+            sessions
+        } = req.body;
+
+        const createdBy = req.user.user_id;
+
+        const validDays = [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+        ];
+
+        let connection;
+        let transactionStarted = false;
+
+        try {
+
+            // 1. Validate required fields
+            if (
+                !courseId ||
+                !moduleId ||
+                !startDate ||
+                !endDate ||
+                !Array.isArray(workingDays) ||
+                !Array.isArray(sessions) ||
+                workingDays.length === 0 ||
+                sessions.length === 0
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "All fields are required"
+                });
+            }
+
+            // 2. Validate working days
+            if (
+                workingDays.some(
+                    day => !validDays.includes(day)
+                ) ||
+                new Set(workingDays).size !==
+                workingDays.length
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid or duplicate working days"
+                });
+            }
+
+            // 3. Validate dates
+            const isValidDate = value => {
+
+                if (
+                    typeof value !== "string" ||
+                    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+                ) {
+                    return false;
+                }
+
+                const date = new Date(
+                    value + "T00:00:00Z"
+                );
+
+                return (
+                    !Number.isNaN(date.getTime()) &&
+                    date.toISOString().slice(0, 10) === value
+                );
+            };
+
+            if (
+                !isValidDate(startDate) ||
+                !isValidDate(endDate) ||
+                startDate > endDate
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid date range"
+                });
+            }
+
+            // 4. Validate sessions
+            const isValidTime = value =>
+                typeof value === "string" &&
+                /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(value);
+
+            for (const session of sessions) {
+
+                if (
+                    !session ||
+                    !Array.isArray(session.staffIds) ||
+                    session.staffIds.length === 0 ||
+                    new Set(session.staffIds).size !==
+                    session.staffIds.length ||
+                    !session.staffIds.every(
+                        id => Number.isInteger(id) && id > 0
+                    ) ||
+                    !isValidTime(session.startTime) ||
+                    !isValidTime(session.endTime) ||
+                    !["theory", "practical", "lab"].includes(
+                        session.sessionType
+                    ) ||
+                    typeof session.topic !== "string" ||
+                    !session.topic.trim() ||
+                    session.topic.length > 255
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid session data"
+                    });
+                }
+
+                const startTime =
+                    session.startTime.length === 5
+                        ? session.startTime + ":00"
+                        : session.startTime;
+
+                const endTime =
+                    session.endTime.length === 5
+                        ? session.endTime + ":00"
+                        : session.endTime;
+
+                if (startTime >= endTime) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid session timing"
+                    });
+                }
+            }
+
+            // 5. Start transaction
+            connection = await db.getConnection();
+
+            await connection.beginTransaction();
+
+            transactionStarted = true;
+
+            // 6. Validate course and module
+            const [modules] = await connection.query(
+                `SELECT module_id
+                 FROM modules
+                 WHERE module_id = ?
+                 AND course_id = ?`,
+                [moduleId, courseId]
+            );
+
+            if (modules.length === 0) {
+                throw new Error(
+                    "Module not found in the selected course"
+                );
+            }
+
+            // 7. Validate and lock all assigned staff
+            const staffIds = [
+                ...new Set(
+                    sessions.flatMap(
+                        session => session.staffIds
+                    )
+                )
+            ];
+
+            const [staff] = await connection.query(
+                `SELECT user_id
+                 FROM users
+                 WHERE user_id IN (?)
+                 AND role = 'staff'
+                 AND status = 'active'
+                 ORDER BY user_id
+                 FOR UPDATE`,
+                [staffIds]
+            );
+
+            if (staff.length !== staffIds.length) {
+                throw new Error(
+                    "One or more staff members are inactive or invalid"
+                );
+            }
+
+            // 8. Insert weekly schedule
+            const [weeklyResult] = await connection.query(
+                `INSERT INTO weekly_schedules
+                (
+                    course_id,
+                    module_id,
+                    start_date,
+                    end_date
+                )
+                VALUES (?, ?, ?, ?)`,
+                [
+                    courseId,
+                    moduleId,
+                    startDate,
+                    endDate
+                ]
+            );
+
+            const weeklyScheduleId =
+                weeklyResult.insertId;
+
+            // 9. Insert working days
+            for (const day of workingDays) {
+
+                await connection.query(
+                    `INSERT INTO weekly_schedule_days
+                    (
+                        weekly_schedule_id,
+                        day_of_week
+                    )
+                    VALUES (?, ?)`,
+                    [weeklyScheduleId, day]
+                );
+            }
+
+            // 10. Insert weekly sessions and staff
+            const storedSessions = [];
+
+            for (const session of sessions) {
+
+                const [sessionResult] =
+                    await connection.query(
+                        `INSERT INTO weekly_schedule_sessions
+                        (
+                            weekly_schedule_id,
+                            start_time,
+                            end_time,
+                            session_type,
+                            topic
+                        )
+                        VALUES (?, ?, ?, ?, ?)`,
+                        [
+                            weeklyScheduleId,
+                            session.startTime,
+                            session.endTime,
+                            session.sessionType,
+                            session.topic.trim()
+                        ]
+                    );
+
+                const weeklySessionId =
+                    sessionResult.insertId;
+
+                // Preserve the generated session ID
+                storedSessions.push({
+                    ...session,
+                    weeklySessionId
+                });
+
+                // Insert assigned staff
+                for (const staffId of session.staffIds) {
+
+                    await connection.query(
+                        `INSERT INTO weekly_session_staff
+                        (
+                            weekly_session_id,
+                            staff_id
+                        )
+                        VALUES (?, ?)`,
+                        [
+                            weeklySessionId,
+                            staffId
+                        ]
+                    );
+                }
+            }
+
+            // 11. Automatically generate daily schedules
+            let generatedSchedules = 0;
+
+            const currentDate = new Date(
+                startDate + "T00:00:00Z"
+            );
+
+            const lastDate = new Date(
+                endDate + "T00:00:00Z"
+            );
+
+            while (currentDate <= lastDate) {
+
+                const dayName = validDays[
+                    (currentDate.getUTCDay() + 6) % 7
+                ];
+
+                const scheduleDate =
+                    currentDate.toISOString().slice(0, 10);
+
+                // Generate only on selected working days
+                if (workingDays.includes(dayName)) {
+
+                    for (const session of storedSessions) {
+
+                        for (const staffId of session.staffIds) {
+
+                            // Check existing timing conflicts
+                            const [conflicts] =
+                                await connection.query(
+                                    `SELECT schedule_id
+                                     FROM schedules
+                                     WHERE staff_id = ?
+                                     AND schedule_date = ?
+                                     AND status != 'cancelled'
+                                     AND start_time < ?
+                                     AND end_time > ?`,
+                                    [
+                                        staffId,
+                                        scheduleDate,
+                                        session.endTime,
+                                        session.startTime
+                                    ]
+                                );
+
+                            if (conflicts.length > 0) {
+                                throw new Error(
+                                    `Staff ${staffId} has a timing conflict on ${scheduleDate}`
+                                );
+                            }
+
+                            // Insert daily schedule
+                            await connection.query(
+                                `INSERT INTO schedules
+                                (
+                                    weekly_session_id,
+                                    course_id,
+                                    module_id,
+                                    staff_id,
+                                    schedule_date,
+                                    start_time,
+                                    end_time,
+                                    session_type,
+                                    topic,
+                                    created_by
+                                )
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                                [
+                                    session.weeklySessionId,
+                                    courseId,
+                                    moduleId,
+                                    staffId,
+                                    scheduleDate,
+                                    session.startTime,
+                                    session.endTime,
+                                    session.sessionType,
+                                    session.topic.trim(),
+                                    createdBy
+                                ]
+                            );
+
+                            generatedSchedules++;
+                        }
+                    }
+                }
+
+                // Move to next date
+                currentDate.setUTCDate(
+                    currentDate.getUTCDate() + 1
+                );
+            }
+
+            // 12. Check generated schedules
+            if (generatedSchedules === 0) {
+                throw new Error(
+                    "No working dates found in the selected date range"
+                );
+            }
+
+            // 13. Commit all records
+            await connection.commit();
+
+            transactionStarted = false;
+
+            return res.status(201).json({
+                success: true,
+                message:
+                    "Weekly schedule created successfully",
+                weeklyScheduleId,
+                generatedSchedules
+            });
+
+        } catch (error) {
+
+            // Rollback if anything fails
+            if (connection && transactionStarted) {
+                await connection.rollback();
+            }
+
+            console.log(error);
+
+            return res.status(
+                error.code ? 500 : 400
+            ).json({
+                success: false,
+                message: error.code
+                    ? "Failed to create weekly schedule"
+                    : error.message
+            });
+
+        } finally {
+
+            if (connection) {
+                connection.release();
+            }
+        }
+    }
+);
+
 module.exports = router;

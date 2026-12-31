@@ -37,24 +37,143 @@ CREATE TABLE modules (
  CHECK (planned_hours >= 0)
 ) ENGINE=InnoDB;
 
+-- 1. Weekly Schedules
+CREATE TABLE weekly_schedules (
+    weekly_schedule_id INT PRIMARY KEY AUTO_INCREMENT,
+
+    course_id INT NOT NULL,
+    module_id INT NOT NULL,
+
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (course_id) REFERENCES courses(course_id),
+    FOREIGN KEY (module_id) REFERENCES modules(module_id),
+
+    CHECK (end_date >= start_date)
+);
+
+-- 2. Weekly Schedule Working Days
+CREATE TABLE weekly_schedule_days (
+    weekly_schedule_id INT NOT NULL,
+
+    day_of_week ENUM(
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday'
+    ) NOT NULL,
+
+    PRIMARY KEY (weekly_schedule_id, day_of_week),
+
+    FOREIGN KEY (weekly_schedule_id)
+        REFERENCES weekly_schedules(weekly_schedule_id)
+        ON DELETE CASCADE
+);
+
+-- 3. Weekly Schedule Sessions
+CREATE TABLE weekly_schedule_sessions (
+    weekly_session_id INT PRIMARY KEY AUTO_INCREMENT,
+
+    weekly_schedule_id INT NOT NULL,
+
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+
+    session_type ENUM('theory', 'lab') NOT NULL,
+
+    topic VARCHAR(255) NOT NULL,
+
+    FOREIGN KEY (weekly_schedule_id)
+        REFERENCES weekly_schedules(weekly_schedule_id)
+        ON DELETE CASCADE,
+
+    CHECK (end_time > start_time)
+);
+
+-- 4. Weekly Session Staff
+CREATE TABLE weekly_session_staff (
+    weekly_session_id INT NOT NULL,
+    staff_id INT NOT NULL,
+
+    PRIMARY KEY (weekly_session_id, staff_id),
+
+    FOREIGN KEY (weekly_session_id)
+        REFERENCES weekly_schedule_sessions(weekly_session_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (staff_id)
+        REFERENCES users(user_id)
+);
+
 CREATE TABLE schedules (
- schedule_id INT PRIMARY KEY AUTO_INCREMENT,
- course_id INT NOT NULL,
- module_id INT NOT NULL,
- staff_id INT NOT NULL,
- schedule_date DATE NOT NULL,
- start_time TIME NOT NULL,
- end_time TIME NOT NULL,
- session_type ENUM('theory','practical','lab') NOT NULL,
- topic VARCHAR(255),
- status ENUM('scheduled','completed','cancelled','missed') DEFAULT 'scheduled',
- created_by INT NOT NULL,
- created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
- CONSTRAINT fk_schedule_course FOREIGN KEY(course_id) REFERENCES courses(course_id),
- CONSTRAINT fk_schedule_module FOREIGN KEY(module_id) REFERENCES modules(module_id),
- CONSTRAINT fk_schedule_staff FOREIGN KEY(staff_id) REFERENCES users(user_id),
- CONSTRAINT fk_schedule_creator FOREIGN KEY(created_by) REFERENCES users(user_id),
- CHECK (end_time > start_time)
+
+    schedule_id INT PRIMARY KEY AUTO_INCREMENT,
+
+    weekly_session_id INT NULL,
+
+    course_id INT NOT NULL,
+
+    module_id INT NOT NULL,
+
+    staff_id INT NOT NULL,
+
+    schedule_date DATE NOT NULL,
+
+    start_time TIME NOT NULL,
+
+    end_time TIME NOT NULL,
+
+    session_type ENUM(
+        'theory',
+        'practical',
+        'lab'
+    ) NOT NULL,
+
+    topic VARCHAR(255),
+
+    status ENUM(
+        'scheduled',
+        'completed',
+        'cancelled',
+        'missed'
+    ) DEFAULT 'scheduled',
+
+    created_by INT NOT NULL,
+
+    created_at TIMESTAMP NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_schedule_weekly_session
+        FOREIGN KEY (weekly_session_id)
+        REFERENCES weekly_schedule_sessions(weekly_session_id),
+
+    CONSTRAINT fk_schedule_course
+        FOREIGN KEY (course_id)
+        REFERENCES courses(course_id),
+
+    CONSTRAINT fk_schedule_module
+        FOREIGN KEY (module_id)
+        REFERENCES modules(module_id),
+
+    CONSTRAINT fk_schedule_staff
+        FOREIGN KEY (staff_id)
+        REFERENCES users(user_id),
+
+    CONSTRAINT fk_schedule_creator
+        FOREIGN KEY (created_by)
+        REFERENCES users(user_id),
+
+    CHECK (end_time > start_time)
+
 ) ENGINE=InnoDB;
 
 CREATE TABLE teaching_logs (
@@ -77,46 +196,6 @@ CREATE TABLE teaching_logs (
  CONSTRAINT fk_log_reviewer FOREIGN KEY(reviewed_by) REFERENCES users(user_id),
  CHECK (actual_end_time > actual_start_time),
  CHECK (hours_completed >= 0)
-) ENGINE=InnoDB;
-
-CREATE TABLE weekly_schedules (
-
-    weekly_schedule_id INT PRIMARY KEY AUTO_INCREMENT,
-
-    course_id INT NOT NULL,
-
-    module_id INT NOT NULL,
-
-    start_date DATE NOT NULL,
-
-    end_date DATE NOT NULL,
-
-    working_days JSON NOT NULL,
-
-    sessions JSON NOT NULL,
-
-    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-
-    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_weekly_course
-        FOREIGN KEY (course_id)
-        REFERENCES courses(course_id),
-
-    CONSTRAINT fk_weekly_module_course
-        FOREIGN KEY (course_id, module_id)
-        REFERENCES modules(course_id, module_id),
-
-    CONSTRAINT chk_weekly_dates
-        CHECK (end_date >= start_date),
-
-    CONSTRAINT chk_working_days_array
-        CHECK (JSON_TYPE(working_days) = 'ARRAY'),
-
-    CONSTRAINT chk_sessions_array
-        CHECK (JSON_TYPE(sessions) = 'ARRAY')
-
 ) ENGINE=InnoDB;
 
 -- DEMO DATA: replace placeholder passwords with bcrypt hashes before login.

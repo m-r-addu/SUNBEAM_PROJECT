@@ -1,5 +1,6 @@
 const express = require("express");
 const dotenv = require("dotenv");
+const cors = require("cors");
 
 dotenv.config();
 
@@ -12,6 +13,10 @@ const {
 } = require("./middleware/authMiddleware");
 
 const app = express();
+
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
 
 app.use(express.json());
 
@@ -51,12 +56,33 @@ app.use("/api/logs",require("./routes/teachingLogRoutes"));
 app.use("/api/dashboard",require("./routes/dashboardRoutes"));
 
 // Any logged-in user
-app.get("/api/profile", authenticate, (req, res) => {
-    res.json({
-        success: true,
-        message: "Authenticated successfully",
-        user: req.user
-    });
+app.get("/api/profile", authenticate, async (req, res) => {
+    try {
+        const [users] = await db.query(
+            `SELECT user_id, name, email, role
+             FROM users
+             WHERE user_id = ?`,
+            [req.user.user_id]
+        );
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            user: users[0]
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch profile"
+        });
+    }
 });
 
 // Only admin

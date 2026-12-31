@@ -1,13 +1,13 @@
 import { Routes, Route } from "react-router-dom";
 
-import Header from "./website/components/header";
+import Header from "./website/components/header/header";
 
-import Home from "./website/pages/home";
-import Courses from "./website/pages/courses";
-import About from "./website/pages/about";
-import Feature from "./website/pages/feature";
-import Contact from "./website/pages/contact";
-import Login from "./website/pages/login";
+import Home from "./website/pages/home/home";
+import Courses from "./website/pages/courses/courses";
+import About from "./website/pages/about/about";
+import Feature from "./website/pages/feature/feature";
+import Contact from "./website/pages/contact/contact";
+import Login from "./website/pages/login/login";
 
 function App() {
   return (

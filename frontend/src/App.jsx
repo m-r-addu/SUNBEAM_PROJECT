@@ -8,12 +8,15 @@ import About from "./website/pages/about/about";
 import Feature from "./website/pages/feature/feature";
 import Contact from "./website/pages/contact/contact";
 import Login from "./website/pages/login/login";
+import AppController from "./application/appcontroller";
+import AdminDashboard from "./application/admin/pages/dashboard/dashboard";
 
 function App() {
   return (
     <>
-
       <Routes>
+
+        {/* website routes */}
         <Route path="/" element={<Home />} />
         <Route path="/header" element={<Header />} />
         <Route path="/courses" element={<Courses />} />
@@ -21,6 +24,13 @@ function App() {
         <Route path="/features" element={<Feature />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
+
+
+
+        {/* applicatoin routes */}
+
+        <Route path="/app" element={<AppController />} />
+        <Route path="/app/admin/dashboard" element={<AdminDashboard />}/>
       </Routes>
     </>
   );

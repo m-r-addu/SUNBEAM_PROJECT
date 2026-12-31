@@ -1,0 +1,991 @@
+/* =========================================
+   ADMIN DASHBOARD LAYOUT
+========================================= */
+
+.admin-dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #f9f8ff,
+    #f0ebff
+  );
+  font-family: "Inter", sans-serif;
+}
+
+.admin-dashboard-right {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* =========================================
+   TOP NAVBAR
+========================================= */
+
+.admin-dashboard-navbar {
+  height: 88px;
+  padding: 0 30px;
+
+  display: flex;
+  align-items: center;
+  gap: 30px;
+
+  background: #f9f7ff;
+  border-bottom: 1px solid #e9e4f7;
+
+  position: relative;
+  z-index: 5;
+}
+
+/* Breadcrumb */
+
+.admin-dashboard-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  min-width: 160px;
+  padding-right: 30px;
+
+  border-right: 2px solid #dcd3fa;
+
+  color: #5922e8;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Search */
+
+.admin-dashboard-search {
+  flex: 1;
+  max-width: 570px;
+
+  height: 48px;
+  padding: 0 16px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  border: 2px solid #e2daf9;
+  border-radius: 15px;
+
+  background: #ffffff80;
+  color: #8580ad;
+}
+
+.admin-dashboard-search:focus-within {
+  border-color: #8b5cf6;
+}
+
+.admin-dashboard-search input {
+  width: 100%;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: #15183f;
+  font-size: 14px;
+}
+
+.admin-dashboard-search input::placeholder {
+  color: #8580ad;
+}
+
+/* Navbar Right */
+
+.admin-dashboard-nav-right {
+  margin-left: auto;
+
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Notification */
+
+.admin-notification-btn {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  padding: 6px;
+  border: none;
+  background: transparent;
+
+  color: #4b259d;
+  cursor: pointer;
+}
+
+/* Admin Profile */
+
+.admin-profile-wrapper {
+  position: relative;
+}
+
+.admin-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  border: none;
+  background: transparent;
+
+  color: #15183f;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.admin-profile-btn > svg {
+  color: #8370bd;
+}
+
+.admin-profile-avatar {
+  width: 44px;
+  height: 44px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background: #6526ed;
+  color: #ffffff;
+
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Profile Dropdown */
+
+.admin-profile-dropdown {
+  position: absolute;
+
+  top: 55px;
+  right: 0;
+
+  width: 150px;
+  padding: 7px;
+
+  border: 1px solid #eee8fa;
+  border-radius: 12px;
+
+  background: white;
+  box-shadow: 0 8px 25px #30205b20;
+}
+
+.admin-profile-dropdown button {
+  width: 100%;
+  padding: 10px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  text-align: left;
+
+  color: #29244e;
+  cursor: pointer;
+}
+
+.admin-profile-dropdown button:hover {
+  background: #f1eaff;
+}
+
+/* =========================================
+   MAIN DASHBOARD
+========================================= */
+
+.admin-dashboard-main {
+  position: relative;
+  isolation: isolate;
+
+  min-height: calc(100vh - 88px);
+
+  padding: 30px 28px;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+    135deg,
+    #f9f8ff,
+    #f0ebff
+  );
+
+  color: #10163f;
+}
+
+/* Background Waves */
+
+.admin-dashboard-wave {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 430px;
+
+  z-index: -1;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   WELCOME SECTION
+========================================= */
+
+.admin-dashboard-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 20px;
+
+  margin-bottom: 50px;
+}
+
+.admin-dashboard-welcome h1 {
+  margin: 0 0 9px;
+
+  color: #10163f;
+
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 800;
+
+  letter-spacing: -1.5px;
+}
+
+.admin-dashboard-welcome p {
+  margin: 0;
+
+  color: #494b77;
+
+  font-size: clamp(15px, 1.6vw, 23px);
+  font-weight: 600;
+}
+
+/* Create Course Button */
+
+.admin-create-course-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-width: 190px;
+
+  padding: 16px 22px;
+
+  border: none;
+  border-radius: 18px;
+
+  background: linear-gradient(
+    135deg,
+    #7435f5,
+    #4b16d2
+  );
+
+  color: white;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 5px 12px #5820d52b;
+
+  transition: transform 0.2s ease;
+}
+
+.admin-create-course-btn:hover {
+  transform: translateY(-3px);
+}
+
+/* =========================================
+   STATISTICS CARDS
+========================================= */
+
+.admin-dashboard-stats {
+  display: grid;
+
+  grid-template-columns: repeat(
+    4,
+    minmax(0, 1fr)
+  );
+
+  gap: 18px;
+
+  margin-bottom: 26px;
+}
+
+.admin-dashboard-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  min-height: 104px;
+
+  padding: 16px;
+
+  border: 1px solid #ffffff;
+  border-radius: 17px;
+
+  background: #ffffffeb;
+
+  box-shadow:
+    0 5px 12px #30205b12;
+
+  transition: transform 0.2s ease;
+}
+
+.admin-dashboard-stat-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Stat Icon */
+
+.admin-dashboard-stat-icon {
+  width: 65px;
+  height: 65px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 21px;
+}
+
+.admin-dashboard-stat-icon.purple {
+  background: #e9ddff;
+  color: #7838f5;
+}
+
+.admin-dashboard-stat-icon.blue {
+  background: #dce8ff;
+  color: #3478f6;
+}
+
+.admin-dashboard-stat-icon.green {
+  background: #d8f5e5;
+  color: #25b76c;
+}
+
+.admin-dashboard-stat-icon.orange {
+  background: #ffead7;
+  color: #ff881b;
+}
+
+/* Stat Text */
+
+.admin-dashboard-stat-info {
+  min-width: 0;
+}
+
+.admin-dashboard-stat-info p {
+  margin: 0 0 8px;
+
+  color: #50517d;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.admin-dashboard-stat-info h2 {
+  margin: 0;
+
+  color: #10163f;
+
+  font-size: 32px;
+  font-weight: 800;
+
+  line-height: 1;
+}
+
+/* =========================================
+   DASHBOARD PANELS
+========================================= */
+
+.admin-dashboard-panels {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.75fr);
+
+  gap: 18px;
+
+  margin-bottom: 26px;
+}
+
+.admin-dashboard-panel {
+  min-width: 0;
+  min-height: 260px;
+
+  padding: 16px;
+
+  border: 1px solid #ffffff;
+  border-radius: 17px;
+
+  background: #ffffffeb;
+
+  box-shadow:
+    0 5px 12px #30205b12;
+}
+
+/* Panel Heading */
+
+.admin-dashboard-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 16px;
+}
+
+.admin-dashboard-panel-heading h2 {
+  margin: 0;
+
+  color: #10163f;
+
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* View All */
+
+.admin-view-all-btn {
+  margin-left: auto;
+
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 8px 12px;
+
+  border: 1.5px solid #8b5cf6;
+  border-radius: 13px;
+
+  background: #ffffff;
+
+  color: #5b21e8;
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.admin-view-all-btn:hover {
+  background: #eee7ff;
+}
+
+/* =========================================
+   COURSE STATUS DONUT CHART
+========================================= */
+
+.admin-course-chart-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+
+  gap: 20px;
+
+  padding: 5px 12px;
+}
+
+/* Donut */
+
+.admin-course-donut {
+  width: 180px;
+  height: 180px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  transform: rotate(0deg);
+}
+
+/* Center */
+
+.admin-course-donut-center {
+  width: 115px;
+  height: 115px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #ffffff;
+
+  text-align: center;
+}
+
+.admin-course-donut-center strong {
+  color: #10163f;
+
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.admin-course-donut-center span {
+  color: #4c4e79;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Legend */
+
+.admin-course-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  min-width: 160px;
+}
+
+.admin-course-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #4b4d78;
+
+  font-size: 14px;
+}
+
+.admin-course-legend-item > span:nth-child(2) {
+  flex: 1;
+}
+
+.admin-course-legend-item strong {
+  color: #50517d;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.admin-course-legend-dot {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+/* =========================================
+   TEACHING LOG TABLE
+========================================= */
+
+.admin-dashboard-table-wrapper {
+  overflow-x: auto;
+
+  border: 1px solid #e7e2f6;
+  border-radius: 12px;
+}
+
+.admin-dashboard-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  text-align: left;
+
+  font-size: 14px;
+}
+
+/* Table Header */
+
+.admin-dashboard-table thead {
+  background: #eee9fb;
+}
+
+.admin-dashboard-table th {
+  padding: 12px 14px;
+
+  color: #464975;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+/* Table Body */
+
+.admin-dashboard-table td {
+  padding: 10px 14px;
+
+  border-bottom: 1px solid #eeebf7;
+
+  color: #1c2048;
+
+  font-weight: 500;
+
+  white-space: nowrap;
+}
+
+.admin-dashboard-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-dashboard-table tbody tr:hover {
+  background: #f9f6ff;
+}
+
+/* Empty State */
+
+.admin-dashboard-table td.admin-dashboard-empty {
+  height: 125px;
+
+  text-align: center;
+
+  color: #8a85a7;
+
+  font-size: 14px;
+}
+
+/* Log Status */
+
+.admin-log-status {
+  display: inline-block;
+
+  min-width: 75px;
+
+  padding: 5px 10px;
+
+  border-radius: 20px;
+
+  text-align: center;
+  text-transform: capitalize;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-log-status.approved {
+  background: #ddf6e7;
+  color: #16a34a;
+}
+
+.admin-log-status.pending {
+  background: #ffead7;
+  color: #ef7c10;
+}
+
+.admin-log-status.rejected {
+  background: #ffe3e9;
+  color: #e34360;
+}
+
+/* =========================================
+   QUICK ACTIONS
+========================================= */
+
+.admin-dashboard-quick-actions {
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+
+  padding: 20px 25px;
+
+  border-radius: 18px;
+
+  background: #eae3ff;
+}
+
+/* Decorative Waves */
+
+.admin-quick-actions-wave {
+  position: absolute;
+
+  bottom: 0;
+  right: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: -1;
+
+  pointer-events: none;
+}
+
+/* Heading */
+
+.admin-quick-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 14px;
+}
+
+.admin-quick-heading h2 {
+  margin: 0;
+
+  color: #10163f;
+
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* Buttons Grid */
+
+.admin-quick-buttons {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 20px;
+
+  padding: 0 25px;
+}
+
+/* Quick Action Button */
+
+.admin-quick-btn {
+  min-height: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 10px 15px;
+
+  border: 2px solid #d9cbfa;
+  border-radius: 16px;
+
+  background: #e9e0ff;
+
+  color: #5721e8;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.admin-quick-btn:hover {
+  background: #ded0ff;
+
+  transform: translateY(-3px);
+}
+
+/* Primary Button */
+
+.admin-quick-btn.primary {
+  border-color: transparent;
+
+  background: linear-gradient(
+    135deg,
+    #7435f5,
+    #4b16d2
+  );
+
+  color: #ffffff;
+
+  box-shadow: 0 5px 10px #5721e830;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+
+  .admin-dashboard-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dashboard-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-quick-buttons {
+    gap: 12px;
+    padding: 0;
+  }
+
+}
+
+@media (max-width: 900px) {
+
+  .admin-dashboard-navbar {
+    gap: 15px;
+    padding: 0 18px;
+  }
+
+  .admin-dashboard-breadcrumb {
+    min-width: auto;
+    padding-right: 15px;
+  }
+
+  .admin-dashboard-nav-right {
+    gap: 10px;
+  }
+
+  .admin-quick-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .admin-dashboard-navbar {
+    height: 70px;
+  }
+
+  .admin-dashboard-breadcrumb span,
+  .admin-profile-btn > span:nth-child(2),
+  .admin-profile-btn > svg {
+    display: none;
+  }
+
+  .admin-dashboard-breadcrumb {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .admin-dashboard-search {
+    height: 40px;
+  }
+
+  .admin-dashboard-main {
+    padding: 20px 14px;
+  }
+
+  .admin-dashboard-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-dashboard-welcome h1 {
+    font-size: 30px;
+  }
+
+  .admin-create-course-btn {
+    min-width: auto;
+    padding: 12px 16px;
+  }
+
+  .admin-dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-course-chart-content {
+    flex-direction: column;
+    padding: 15px 0;
+  }
+
+  .admin-course-legend {
+    width: 100%;
+  }
+
+  .admin-dashboard-panel-heading h2 {
+    font-size: 18px;
+  }
+
+  .admin-quick-buttons {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+.admin-welcome-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.admin-welcome-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px 12px;
+
+  border: 1px solid #dfd3ff;
+  border-radius: 20px;
+
+  background: #eee7ff;
+
+  color: #6526ed;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.admin-welcome-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: #7838f5;
+
+  box-shadow: 0 0 8px #7838f580;
+}
+
+.admin-welcome-content h1 {
+  margin: 0;
+
+  color: #10163f;
+
+  font-size: clamp(32px, 3vw, 46px);
+  font-weight: 800;
+
+  letter-spacing: -1.5px;
+  line-height: 1.2;
+}
+
+.admin-welcome-content h1 span {
+  background: linear-gradient(
+    135deg,
+    #7435f5,
+    #4b16d2
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  -webkit-text-fill-color: transparent;
+}
+
+.admin-welcome-content p {
+  max-width: 560px;
+
+  margin: 0;
+
+  color: #69688f;
+
+  font-size: 16px;
+  font-weight: 500;
+
+  line-height: 1.6;
+}

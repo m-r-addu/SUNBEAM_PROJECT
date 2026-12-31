@@ -1,6 +1,6 @@
-import Header from "../components/header";
+import Header from "../../components/header/header";
 import { Link } from "react-router-dom";
-import homeBookImg from "../../assets/homebookimg.png";
+import homeBookImg from "../../../assets/homebookimg.png";
 import {
   Rocket,
   ArrowRight,

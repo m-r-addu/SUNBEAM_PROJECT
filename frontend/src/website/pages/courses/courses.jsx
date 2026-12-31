@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import Header from "../../components/header/header";
+import Decoration from "../../../commoncomponents/footerdecoration/footerdecoration";
 import {
   Search,
   Star,
@@ -489,25 +490,8 @@ export default function Courses() {
 
       </section>
 
-      {/* Bottom Wave Design */}
-      <div className="ch-bottom-wave">
-        <svg
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-        >
-          <path
-            fill="#ddd6fe"
-            d="M0,45 C240,-40 380,130 720,70
-               C1000,0 1200,-20 1440,60 L1440,120 L0,120 Z"
-          />
-
-          <path
-            fill="#5b21e6"
-            d="M0,85 C250,-20 480,180 800,90
-               C1080,-10 1250,60 1440,100 L1440,120 L0,120 Z"
-          />
-        </svg>
-      </div>
+      <Decoration/>
+      
 
       {/* Course Details Popup */}
       {selectedCourse && (

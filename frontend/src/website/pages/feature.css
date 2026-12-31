@@ -1,0 +1,389 @@
+
+/* ========================================
+   COURSEHUB FEATURES PAGE
+======================================== */
+
+.features-page {
+  position: relative;
+  min-height: calc(100vh - 80px);
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 85% 25%,
+      rgba(166, 140, 255, 0.35),
+      transparent 48%
+    ),
+    linear-gradient(
+      135deg,
+      #f8f7ff 0%,
+      #f3f2ff 55%,
+      #e9e6ff 100%
+    );
+
+  color: #10183f;
+}
+
+.features-page * {
+  box-sizing: border-box;
+}
+
+
+/* ========================================
+   FEATURES HERO SECTION
+======================================== */
+
+.features-hero {
+  position: relative;
+  z-index: 1;
+
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 50px 4% 40px;
+
+  text-align: center;
+}
+
+
+/* Badge */
+
+.features-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 10px 20px;
+  margin-bottom: 22px;
+
+  background: #e7e1ff;
+  color: #4820c9;
+
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.features-badge svg {
+  color: #6428f5;
+}
+
+
+/* Heading */
+
+.features-title {
+  margin: 0 0 20px;
+
+  color: #10183f;
+  font-size: clamp(38px, 4.5vw, 65px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -2px;
+}
+
+.features-title span {
+  color: #5821e6;
+
+  background: linear-gradient(
+    135deg,
+    #4d17d9,
+    #713cf5
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+
+/* Description */
+
+.features-description {
+  max-width: 750px;
+  margin: 0 auto;
+
+  color: #424b70;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   FEATURES CARDS CONTAINER
+======================================== */
+
+.features-container {
+  position: relative;
+  z-index: 2;
+
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 4%;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+
+/* Individual Feature Card */
+
+.features-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  min-height: 140px;
+  padding: 25px;
+
+  background: rgba(255, 255, 255, 0.68);
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+
+  box-shadow:
+    0 8px 24px rgba(67, 38, 140, 0.10);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+
+/* Hover Animation */
+
+.features-card:hover {
+  transform: translateY(-6px);
+
+  border-color: #c9b6ff;
+
+  box-shadow:
+    0 14px 30px rgba(67, 38, 140, 0.16);
+}
+
+
+/* ========================================
+   FEATURE ICONS
+======================================== */
+
+.features-card-icon {
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 18px;
+}
+
+
+/* Purple Icon */
+
+.features-purple {
+  background: linear-gradient(
+    135deg,
+    #8a4dff,
+    #6428f5
+  );
+
+  color: #ffffff;
+}
+
+
+/* Blue Icon */
+
+.features-blue {
+  background: linear-gradient(
+    135deg,
+    #6796ff,
+    #4175f0
+  );
+
+  color: #ffffff;
+}
+
+
+/* Green Icon */
+
+.features-green {
+  background: #c9f3e3;
+  color: #0ca875;
+}
+
+
+/* Orange Icon */
+
+.features-orange {
+  background: #ffdfbc;
+  color: #ee8500;
+}
+
+
+/* ========================================
+   FEATURE CARD TEXT
+======================================== */
+
+.features-card-content h3 {
+  margin: 0 0 7px;
+
+  color: #10183f;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.features-card-content p {
+  margin: 0;
+
+  color: #424b70;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   BOTTOM CONTENT
+======================================== */
+
+.features-bottom {
+  position: relative;
+  z-index: 2;
+
+  padding: 35px 5% 0;
+  text-align: center;
+}
+
+.features-bottom h2 {
+  margin: 0 0 10px;
+
+  color: #5821e6;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.features-bottom p {
+  margin: 0;
+
+  color: #424b70;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   DECORATIVE FOOTER
+======================================== */
+
+.features-decoration {
+  position: relative;
+
+  width: 100%;
+  height: 120px;
+  margin-top: 10px;
+
+  overflow: hidden;
+  pointer-events: none;
+  line-height: 0;
+}
+
+.features-decoration svg {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ========================================
+   TABLET SCREEN
+======================================== */
+
+@media (max-width: 1100px) {
+
+  .features-hero {
+    padding-top: 40px;
+  }
+
+  .features-title {
+    font-size: clamp(36px, 5vw, 55px);
+  }
+
+  .features-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .features-card {
+    padding: 22px;
+  }
+
+  .features-decoration {
+    height: 100px;
+  }
+}
+
+
+/* ========================================
+   MOBILE SCREEN
+======================================== */
+
+@media (max-width: 768px) {
+
+  .features-hero {
+    padding: 35px 5% 30px;
+  }
+
+  .features-badge {
+    font-size: 12px;
+    padding: 8px 15px;
+  }
+
+  .features-title {
+    font-size: clamp(30px, 7vw, 45px);
+    letter-spacing: -1px;
+  }
+
+  .features-description {
+    font-size: 16px;
+  }
+
+  .features-container {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 0 5%;
+  }
+
+  .features-card {
+    min-height: 110px;
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .features-card-icon {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+  }
+
+  .features-card-content h3 {
+    font-size: 17px;
+  }
+
+  .features-card-content p {
+    font-size: 14px;
+  }
+
+  .features-bottom h2 {
+    font-size: 23px;
+  }
+
+  .features-bottom p {
+    font-size: 14px;
+  }
+
+  .features-decoration {
+    height: 80px;
+  }
+}

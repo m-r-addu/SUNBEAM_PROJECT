@@ -268,9 +268,9 @@ export default function Courses() {
     setCurrentPage(1);
   }
 
-  return (
+  return (<><Header/>
     <div className="ch-courses-page">
-      <Header/>
+      
 
       {/* Hero Section */}
       <section className="ch-hero">
@@ -559,7 +559,7 @@ export default function Courses() {
         </div>
       )}
 
-    </div>
+    </div></>
   );
 }
 

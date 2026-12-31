@@ -1,0 +1,338 @@
+/* =========================================
+   ADMIN SIDEBAR
+========================================= */
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+
+  width: 260px;
+  min-width: 260px;
+
+  height: 100vh;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  flex-shrink: 0;
+
+  background: #ffffff;
+
+  border-right: 1px solid #e9e4f5;
+
+  overflow: hidden;
+
+  font-family: "Inter", sans-serif;
+}
+
+/* =========================================
+   LOGO
+========================================= */
+
+.admin-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0 14px;
+
+  padding: 25px 14px;
+
+  border-bottom: 1px solid #e9e5f2;
+
+  color: #5320d9;
+
+  flex-shrink: 0;
+}
+
+.admin-sidebar-logo svg {
+  flex-shrink: 0;
+}
+
+.admin-sidebar-logo h2 {
+  margin: 0;
+
+  color: #10163f;
+
+  font-size: 25px;
+  font-weight: 800;
+
+  letter-spacing: -1px;
+
+  white-space: nowrap;
+}
+
+.admin-sidebar-logo h2 span {
+  color: #6526ed;
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+.admin-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+
+  padding: 25px 14px 15px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  position: relative;
+  z-index: 2;
+
+  scrollbar-width: none;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Workspace Title */
+
+.admin-sidebar-title {
+  margin: 0 0 15px;
+
+  padding-left: 12px;
+
+  color: #8580a6;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+/* =========================================
+   NAVIGATION LINKS
+========================================= */
+
+.admin-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  width: 100%;
+
+  min-height: 49px;
+
+  padding: 0 13px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: transparent;
+
+  color: #44486f;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  text-align: left;
+  text-decoration: none;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition: all 0.2s ease;
+}
+
+.admin-sidebar-link svg {
+  flex-shrink: 0;
+
+  color: #817ba5;
+}
+
+/* Hover */
+
+.admin-sidebar-link:hover {
+  background: #f0eaff;
+
+  color: #6526ed;
+}
+
+.admin-sidebar-link:hover svg {
+  color: #6526ed;
+}
+
+/* Active Link */
+
+.admin-sidebar-link.active {
+  background: linear-gradient(
+    135deg,
+    #7134f4,
+    #5420dc
+  );
+
+  color: #ffffff;
+
+  box-shadow: 0 4px 10px #6226ed30;
+}
+
+.admin-sidebar-link.active svg {
+  color: #ffffff;
+}
+
+/* =========================================
+   LOGOUT
+========================================= */
+
+.admin-sidebar-divider {
+  height: 1px;
+
+  margin: 14px 8px 12px;
+
+  background: #e9e5f2;
+}
+
+.admin-sidebar-logout svg {
+  color: #ef6177;
+}
+
+.admin-sidebar-logout:hover {
+  background: #fff0f3;
+
+  color: #e74763;
+}
+
+.admin-sidebar-logout:hover svg {
+  color: #e74763;
+}
+
+/* =========================================
+   BOTTOM DECORATION
+========================================= */
+
+.admin-sidebar .ch-sidebar-decoration {
+  position: relative;
+
+  flex: 0 0 170px;
+
+  width: 100%;
+  height: 170px;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  background: #ffffff;
+
+  line-height: 0;
+}
+
+.admin-sidebar .ch-sidebar-decoration-svg {
+  display: block;
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  max-width: none;
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   RESPONSIVE HEIGHT
+========================================= */
+
+@media (max-height: 850px) {
+
+  .admin-sidebar .ch-sidebar-decoration {
+    flex-basis: 140px;
+
+    height: 140px;
+  }
+
+}
+
+@media (max-height: 700px) {
+
+  .admin-sidebar .ch-sidebar-decoration {
+    flex-basis: 100px;
+
+    height: 100px;
+  }
+
+}
+
+@media (max-height: 600px) {
+
+  .admin-sidebar .ch-sidebar-decoration {
+    flex-basis: 75px;
+
+    height: 75px;
+  }
+
+}
+
+/* =========================================
+   RESPONSIVE WIDTH
+========================================= */
+
+@media (max-width: 900px) {
+
+  .admin-sidebar {
+    width: 75px;
+    min-width: 75px;
+  }
+
+  .admin-sidebar-logo {
+    justify-content: center;
+
+    margin: 0 8px;
+
+    padding: 22px 0;
+  }
+
+  .admin-sidebar-logo h2 {
+    display: none;
+  }
+
+  .admin-sidebar-nav {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .admin-sidebar-title {
+    display: none;
+  }
+
+  .admin-sidebar-link {
+    justify-content: center;
+
+    padding: 0;
+  }
+
+  .admin-sidebar-link span {
+    display: none;
+  }
+
+  .admin-sidebar-divider {
+    margin-left: 4px;
+    margin-right: 4px;
+  }
+
+  .admin-sidebar .ch-sidebar-decoration {
+    flex-basis: 75px;
+
+    height: 75px;
+  }
+
+}

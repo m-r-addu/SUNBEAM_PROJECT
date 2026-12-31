@@ -10,6 +10,7 @@ import Contact from "./website/pages/contact/contact";
 import Login from "./website/pages/login/login";
 import AppController from "./application/appcontroller";
 import AdminDashboard from "./application/admin/pages/dashboard/dashboard";
+import AdminCourses from "./application/admin/pages/courses/courses"
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
 
         <Route path="/app" element={<AppController />} />
         <Route path="/app/admin/dashboard" element={<AdminDashboard />}/>
+        <Route path="/app/admin/courses" element={<AdminCourses />}/>
       </Routes>
     </>
   );

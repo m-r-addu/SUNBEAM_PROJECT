@@ -1052,4 +1052,156 @@ router.post(
     }
 );
 
+router.get(
+    "/weekly/all",
+    authenticate,
+    authorizeRoles("admin"),
+    async (req, res) => {
+
+        try {
+
+            // Get all weekly schedules
+            const [weeklySchedules] = await db.query(
+                `SELECT
+                    weekly_schedule_id,
+                    course_id,
+                    module_id,
+                    DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+                    DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date,
+                    created_at,
+                    updated_at
+                FROM weekly_schedules
+                ORDER BY weekly_schedule_id DESC`
+            );
+
+            // Get all working days
+            const [workingDays] = await db.query(
+                `SELECT
+                    weekly_schedule_id,
+                    day_of_week
+                FROM weekly_schedule_days
+                ORDER BY FIELD(
+                    day_of_week,
+                    'monday',
+                    'tuesday',
+                    'wednesday',
+                    'thursday',
+                    'friday',
+                    'saturday',
+                    'sunday'
+                )`
+            );
+
+            // Get all weekly sessions
+            const [sessions] = await db.query(
+                `SELECT
+                    weekly_session_id,
+                    weekly_schedule_id,
+                    start_time,
+                    end_time,
+                    session_type,
+                    topic
+                FROM weekly_schedule_sessions
+                ORDER BY start_time`
+            );
+
+            // Get all session staff
+            const [sessionStaff] = await db.query(
+                `SELECT
+                    wss.weekly_session_id,
+                    u.user_id AS staff_id,
+                    u.name AS staff_name
+                FROM weekly_session_staff wss
+                JOIN users u
+                    ON wss.staff_id = u.user_id`
+            );
+
+            // Organize weekly schedules
+            const data = weeklySchedules.map(schedule => {
+
+                const scheduleDays = workingDays
+                    .filter(
+                        day =>
+                            day.weekly_schedule_id ===
+                            schedule.weekly_schedule_id
+                    )
+                    .map(day => day.day_of_week);
+
+                const scheduleSessions = sessions
+                    .filter(
+                        session =>
+                            session.weekly_schedule_id ===
+                            schedule.weekly_schedule_id
+                    )
+                    .map(session => {
+
+                        const staff = sessionStaff.filter(
+                            member =>
+                                member.weekly_session_id ===
+                                session.weekly_session_id
+                        );
+
+                        return {
+                            weeklySessionId:
+                                session.weekly_session_id,
+
+                            startTime: session.start_time,
+
+                            endTime: session.end_time,
+
+                            sessionType:
+                                session.session_type,
+
+                            topic: session.topic,
+
+                            staffIds: staff.map(
+                                member => member.staff_id
+                            ),
+
+                            staffNames: staff.map(
+                                member => member.staff_name
+                            )
+                        };
+                    });
+
+                return {
+                    weeklyScheduleId:
+                        schedule.weekly_schedule_id,
+
+                    courseId: schedule.course_id,
+
+                    moduleId: schedule.module_id,
+
+                    startDate: schedule.start_date,
+
+                    endDate: schedule.end_date,
+
+                    workingDays: scheduleDays,
+
+                    sessions: scheduleSessions,
+
+                    createdAt: schedule.created_at,
+
+                    updatedAt: schedule.updated_at
+                };
+            });
+
+            return res.status(200).json({
+                success: true,
+                total: data.length,
+                data
+            });
+
+        } catch (error) {
+
+            console.log(error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to fetch weekly schedules"
+            });
+        }
+    }
+);
+
 module.exports = router;

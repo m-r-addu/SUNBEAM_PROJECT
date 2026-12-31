@@ -635,6 +635,11 @@ router.delete(
     }
 );
 
+//----------------------------------------------------------------//
+
+// starting weekly schedule api testing 
+//start
+
 router.post(
     "/weekly/add",
     authenticate,

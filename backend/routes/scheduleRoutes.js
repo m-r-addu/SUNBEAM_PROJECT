@@ -1204,4 +1204,171 @@ router.get(
     }
 );
 
+router.get(
+  "/weekly/:weeklyScheduleId",
+  authenticate,
+  authorizeRoles("admin"),
+  async (req, res) => {
+    try {
+      const { weeklyScheduleId } = req.params;
+
+      if (
+        !Number.isInteger(Number(weeklyScheduleId)) ||
+        Number(weeklyScheduleId) <= 0
+      ) {
+        return res.status(400).json({
+          message: "Invalid weekly schedule ID"
+        });
+      }
+
+      // 1. Get weekly schedule
+      const [weeklyRows] = await db.query(
+        `SELECT *
+         FROM weekly_schedules
+         WHERE weekly_schedule_id = ?`,
+        [weeklyScheduleId]
+      );
+
+      if (weeklyRows.length === 0) {
+        return res.status(404).json({
+          message: "Weekly schedule not found"
+        });
+      }
+
+      const weekly = weeklyRows[0];
+
+      // 2. Get working days
+      const [days] = await db.query(
+        `SELECT day_of_week
+         FROM weekly_schedule_days
+         WHERE weekly_schedule_id = ?
+         ORDER BY FIELD(
+           day_of_week,
+           'monday',
+           'tuesday',
+           'wednesday',
+           'thursday',
+           'friday',
+           'saturday',
+           'sunday'
+         )`,
+        [weeklyScheduleId]
+      );
+
+      // 3. Get weekly sessions
+      const [sessions] = await db.query(
+        `SELECT *
+         FROM weekly_schedule_sessions
+         WHERE weekly_schedule_id = ?
+         ORDER BY start_time`,
+        [weeklyScheduleId]
+      );
+
+      // 4. Get assigned staff
+      const [staff] = await db.query(
+        `SELECT
+           wss.weekly_session_id,
+           u.user_id,
+           u.name
+         FROM weekly_session_staff wss
+         JOIN weekly_schedule_sessions ws
+           ON wss.weekly_session_id = ws.weekly_session_id
+         JOIN users u
+           ON wss.staff_id = u.user_id
+         WHERE ws.weekly_schedule_id = ?
+         ORDER BY u.user_id`,
+        [weeklyScheduleId]
+      );
+
+      // Attach staff to their weekly sessions
+      const weeklySessions = sessions.map(session => ({
+        weeklySessionId: session.weekly_session_id,
+        startTime: session.start_time,
+        endTime: session.end_time,
+        sessionType: session.session_type,
+        topic: session.topic,
+
+        assignedStaff: staff
+          .filter(
+            member =>
+              member.weekly_session_id ===
+              session.weekly_session_id
+          )
+          .map(member => ({
+            staffId: member.user_id,
+            name: member.name
+          }))
+      }));
+
+      // 5. Get generated daily schedules
+      const [dailySchedules] = await db.query(
+        `SELECT
+           s.schedule_id,
+           s.weekly_session_id,
+           s.schedule_date,
+           s.start_time,
+           s.end_time,
+           s.session_type,
+           s.topic,
+           s.status,
+           u.user_id AS staff_id,
+           u.name AS staff_name
+         FROM schedules s
+         JOIN weekly_schedule_sessions ws
+           ON s.weekly_session_id = ws.weekly_session_id
+         JOIN users u
+           ON s.staff_id = u.user_id
+         WHERE ws.weekly_schedule_id = ?
+         ORDER BY
+           s.schedule_date,
+           s.start_time,
+           s.schedule_id`,
+        [weeklyScheduleId]
+      );
+
+      // 6. Final response
+      return res.status(200).json({
+        message: "Weekly schedule fetched successfully",
+
+        data: {
+          weeklyScheduleId: weekly.weekly_schedule_id,
+          courseId: weekly.course_id,
+          moduleId: weekly.module_id,
+          startDate: weekly.start_date,
+          endDate: weekly.end_date,
+
+          workingDays: days.map(day => day.day_of_week),
+
+          weeklySessions,
+
+          totalDailySchedules: dailySchedules.length,
+
+          dailySchedules: dailySchedules.map(schedule => ({
+            scheduleId: schedule.schedule_id,
+            weeklySessionId: schedule.weekly_session_id,
+            scheduleDate: schedule.schedule_date,
+            startTime: schedule.start_time,
+            endTime: schedule.end_time,
+            sessionType: schedule.session_type,
+            topic: schedule.topic,
+            status: schedule.status,
+
+            staff: {
+              staffId: schedule.staff_id,
+              name: schedule.staff_name
+            }
+          }))
+        }
+      });
+
+    } catch (error) {
+      console.error("Get weekly schedule error:", error);
+
+      return res.status(500).json({
+        message: "Internal server error"
+      });
+    }
+  }
+);
+
 module.exports = router;

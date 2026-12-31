@@ -1765,4 +1765,102 @@ router.put(
   }
 );
 
+router.delete(
+  "/weekly/:weeklyScheduleId",
+  authenticate,
+  authorizeRoles("admin"),
+  async (req, res) => {
+    let connection;
+
+    try {
+      const { weeklyScheduleId } = req.params;
+
+      // 1. Validate weekly schedule ID
+      if (
+        !Number.isInteger(Number(weeklyScheduleId)) ||
+        Number(weeklyScheduleId) <= 0
+      ) {
+        return res.status(400).json({
+          message: "Invalid weekly schedule ID"
+        });
+      }
+
+      connection = await db.getConnection();
+
+      await connection.beginTransaction();
+
+      // 2. Check weekly schedule
+      const [weeklyRows] = await connection.query(
+        `SELECT weekly_schedule_id
+         FROM weekly_schedules
+         WHERE weekly_schedule_id = ?
+         FOR UPDATE`,
+        [weeklyScheduleId]
+      );
+
+      if (weeklyRows.length === 0) {
+        await connection.rollback();
+
+        return res.status(404).json({
+          message: "Weekly schedule not found"
+        });
+      }
+
+      // 3. Delete generated daily schedules
+      const [dailyResult] = await connection.query(
+        `DELETE s
+         FROM schedules s
+         INNER JOIN weekly_schedule_sessions ws
+           ON s.weekly_session_id = ws.weekly_session_id
+         WHERE ws.weekly_schedule_id = ?`,
+        [weeklyScheduleId]
+      );
+
+      // 4. Delete weekly schedule
+      // Working days, weekly sessions and staff assignments
+      // will be deleted automatically through ON DELETE CASCADE
+      await connection.query(
+        `DELETE FROM weekly_schedules
+         WHERE weekly_schedule_id = ?`,
+        [weeklyScheduleId]
+      );
+
+      // 5. Commit transaction
+      await connection.commit();
+
+      return res.status(200).json({
+        message:
+          "Weekly schedule and its generated daily sessions deleted successfully",
+        data: {
+          weeklyScheduleId: Number(weeklyScheduleId),
+          deletedDailySchedules: dailyResult.affectedRows
+        }
+      });
+
+    } catch (error) {
+      if (connection) {
+        await connection.rollback();
+      }
+
+      console.error("Delete weekly schedule error:", error);
+
+      if (error.code === "ER_ROW_IS_REFERENCED_2") {
+        return res.status(409).json({
+          message:
+            "Cannot delete weekly schedule because its daily schedules are referenced by other records"
+        });
+      }
+
+      return res.status(500).json({
+        message: "Internal server error"
+      });
+
+    } finally {
+      if (connection) {
+        connection.release();
+      }
+    }
+  }
+);
+
 module.exports = router;

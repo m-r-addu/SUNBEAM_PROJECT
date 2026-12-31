@@ -1371,4 +1371,398 @@ router.get(
   }
 );
 
+router.put(
+  "/weekly/:weeklyScheduleId",
+  authenticate,
+  authorizeRoles("admin"),
+  async (req, res) => {
+    const connection = await db.getConnection();
+
+    try {
+      const { weeklyScheduleId } = req.params;
+
+      const {
+        courseId,
+        moduleId,
+        startDate,
+        endDate,
+        workingDays,
+        sessions
+      } = req.body;
+
+      const createdBy = req.user.user_id;
+
+      // 1. Validate weekly schedule ID
+      if (
+        !Number.isInteger(Number(weeklyScheduleId)) ||
+        Number(weeklyScheduleId) <= 0
+      ) {
+        return res.status(400).json({
+          message: "Invalid weekly schedule ID"
+        });
+      }
+
+      // 2. Validate required fields
+      if (
+        !courseId ||
+        !moduleId ||
+        !startDate ||
+        !endDate ||
+        !Array.isArray(workingDays) ||
+        !Array.isArray(sessions) ||
+        workingDays.length === 0 ||
+        sessions.length === 0
+      ) {
+        return res.status(400).json({
+          message: "All fields are required"
+        });
+      }
+
+      const validDays = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ];
+
+      if (
+        workingDays.some(day => !validDays.includes(day)) ||
+        new Set(workingDays).size !== workingDays.length
+      ) {
+        return res.status(400).json({
+          message: "Invalid or duplicate working days"
+        });
+      }
+
+      const isValidDate = value => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+        const date = new Date(`${value}T00:00:00Z`);
+
+        return (
+          !Number.isNaN(date.getTime()) &&
+          date.toISOString().slice(0, 10) === value
+        );
+      };
+
+      if (
+        !isValidDate(startDate) ||
+        !isValidDate(endDate) ||
+        startDate > endDate
+      ) {
+        return res.status(400).json({
+          message: "Invalid date range"
+        });
+      }
+
+      const validTime = time =>
+        typeof time === "string" &&
+        /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time);
+
+      const normalizeTime = time =>
+        time.length === 5 ? `${time}:00` : time;
+
+      // 3. Validate sessions
+      for (const session of sessions) {
+        if (
+          !Array.isArray(session.staffIds) ||
+          session.staffIds.length === 0 ||
+          session.staffIds.some(
+            id => !Number.isInteger(Number(id)) || Number(id) <= 0
+          ) ||
+          new Set(session.staffIds.map(Number)).size !==
+            session.staffIds.length ||
+          !validTime(session.startTime) ||
+          !validTime(session.endTime) ||
+          normalizeTime(session.startTime) >=
+            normalizeTime(session.endTime) ||
+          !["theory", "practical", "lab"].includes(session.sessionType) ||
+          typeof session.topic !== "string" ||
+          !session.topic.trim() ||
+          session.topic.length > 255
+        ) {
+          return res.status(400).json({
+            message: "Invalid session details"
+          });
+        }
+      }
+
+      await connection.beginTransaction();
+
+      // 4. Check existing weekly schedule
+      const [weeklyRows] = await connection.query(
+        `SELECT weekly_schedule_id
+         FROM weekly_schedules
+         WHERE weekly_schedule_id = ?
+         FOR UPDATE`,
+        [weeklyScheduleId]
+      );
+
+      if (weeklyRows.length === 0) {
+        await connection.rollback();
+
+        return res.status(404).json({
+          message: "Weekly schedule not found"
+        });
+      }
+
+      // 5. Validate course and module relationship
+      const [moduleRows] = await connection.query(
+        `SELECT module_id
+         FROM modules
+         WHERE module_id = ?
+         AND course_id = ?`,
+        [moduleId, courseId]
+      );
+
+      if (moduleRows.length === 0) {
+        await connection.rollback();
+
+        return res.status(400).json({
+          message: "Invalid course or module"
+        });
+      }
+
+      // 6. Validate all assigned staff
+      const staffIds = [
+        ...new Set(
+          sessions.flatMap(session =>
+            session.staffIds.map(Number)
+          )
+        )
+      ];
+
+      const [staffRows] = await connection.query(
+        `SELECT user_id
+         FROM users
+         WHERE user_id IN (?)
+         AND role = 'staff'
+         AND status = 'active'`,
+        [staffIds]
+      );
+
+      if (staffRows.length !== staffIds.length) {
+        await connection.rollback();
+
+        return res.status(400).json({
+          message: "One or more staff members are invalid or inactive"
+        });
+      }
+
+      // 7. Delete old generated daily schedules
+      await connection.query(
+        `DELETE s
+         FROM schedules s
+         JOIN weekly_schedule_sessions ws
+           ON s.weekly_session_id = ws.weekly_session_id
+         WHERE ws.weekly_schedule_id = ?`,
+        [weeklyScheduleId]
+      );
+
+      // 8. Delete old weekly sessions
+      // Assigned staff are deleted through ON DELETE CASCADE
+      await connection.query(
+        `DELETE FROM weekly_schedule_sessions
+         WHERE weekly_schedule_id = ?`,
+        [weeklyScheduleId]
+      );
+
+      // 9. Delete old working days
+      await connection.query(
+        `DELETE FROM weekly_schedule_days
+         WHERE weekly_schedule_id = ?`,
+        [weeklyScheduleId]
+      );
+
+      // 10. Update weekly schedule
+      await connection.query(
+        `UPDATE weekly_schedules
+         SET course_id = ?,
+             module_id = ?,
+             start_date = ?,
+             end_date = ?
+         WHERE weekly_schedule_id = ?`,
+        [
+          courseId,
+          moduleId,
+          startDate,
+          endDate,
+          weeklyScheduleId
+        ]
+      );
+
+      // 11. Insert updated working days
+      for (const day of workingDays) {
+        await connection.query(
+          `INSERT INTO weekly_schedule_days
+           (weekly_schedule_id, day_of_week)
+           VALUES (?, ?)`,
+          [weeklyScheduleId, day]
+        );
+      }
+
+      // 12. Insert updated weekly sessions and staff
+      const storedSessions = [];
+
+      for (const session of sessions) {
+        const [result] = await connection.query(
+          `INSERT INTO weekly_schedule_sessions
+           (
+             weekly_schedule_id,
+             start_time,
+             end_time,
+             session_type,
+             topic
+           )
+           VALUES (?, ?, ?, ?, ?)`,
+          [
+            weeklyScheduleId,
+            session.startTime,
+            session.endTime,
+            session.sessionType,
+            session.topic.trim()
+          ]
+        );
+
+        const weeklySessionId = result.insertId;
+
+        for (const staffId of session.staffIds) {
+          await connection.query(
+            `INSERT INTO weekly_session_staff
+             (weekly_session_id, staff_id)
+             VALUES (?, ?)`,
+            [weeklySessionId, staffId]
+          );
+        }
+
+        storedSessions.push({
+          weeklySessionId,
+          ...session
+        });
+      }
+
+      // 13. Regenerate daily schedules
+      const currentDate = new Date(`${startDate}T00:00:00Z`);
+      const lastDate = new Date(`${endDate}T00:00:00Z`);
+
+      let totalDailySchedules = 0;
+
+      while (currentDate <= lastDate) {
+        const dayName = validDays[
+          (currentDate.getUTCDay() + 6) % 7
+        ];
+
+        const scheduleDate = currentDate
+          .toISOString()
+          .split("T")[0];
+
+        if (workingDays.includes(dayName)) {
+          for (const session of storedSessions) {
+            for (const staffId of session.staffIds) {
+              // Check staff timing conflict
+              const [conflicts] = await connection.query(
+                `SELECT schedule_id
+                 FROM schedules
+                 WHERE staff_id = ?
+                 AND schedule_date = ?
+                 AND status = 'scheduled'
+                 AND start_time < ?
+                 AND end_time > ?
+                 FOR UPDATE`,
+                [
+                  staffId,
+                  scheduleDate,
+                  session.endTime,
+                  session.startTime
+                ]
+              );
+
+              if (conflicts.length > 0) {
+                await connection.rollback();
+
+                return res.status(409).json({
+                  message: "Staff schedule conflict",
+                  staffId,
+                  scheduleDate,
+                  startTime: session.startTime,
+                  endTime: session.endTime
+                });
+              }
+
+              await connection.query(
+                `INSERT INTO schedules
+                 (
+                   weekly_session_id,
+                   course_id,
+                   module_id,
+                   staff_id,
+                   schedule_date,
+                   start_time,
+                   end_time,
+                   session_type,
+                   topic,
+                   created_by
+                 )
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                  session.weeklySessionId,
+                  courseId,
+                  moduleId,
+                  staffId,
+                  scheduleDate,
+                  session.startTime,
+                  session.endTime,
+                  session.sessionType,
+                  session.topic.trim(),
+                  createdBy
+                ]
+              );
+
+              totalDailySchedules++;
+            }
+          }
+        }
+
+        currentDate.setUTCDate(
+          currentDate.getUTCDate() + 1
+        );
+      }
+
+      // 14. Commit complete update
+      await connection.commit();
+
+      return res.status(200).json({
+        message:
+          "Weekly schedule updated and daily sessions regenerated successfully",
+        data: {
+          weeklyScheduleId: Number(weeklyScheduleId),
+          totalDailySchedules
+        }
+      });
+
+    } catch (error) {
+      await connection.rollback();
+
+      console.error("Update weekly schedule error:", error);
+
+      if (error.code === "ER_ROW_IS_REFERENCED_2") {
+        return res.status(409).json({
+          message:
+            "Cannot regenerate schedules because existing schedules are referenced by other records"
+        });
+      }
+
+      return res.status(500).json({
+        message: "Internal server error"
+      });
+
+    } finally {
+      connection.release();
+    }
+  }
+);
+
 module.exports = router;

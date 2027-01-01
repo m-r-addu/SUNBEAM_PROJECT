@@ -86,7 +86,7 @@ export default function Sidebar() {
         />
 
         <h2>
-          Course<span>Hub</span>
+          Course<span>Tool</span>
         </h2>
 
       </div>

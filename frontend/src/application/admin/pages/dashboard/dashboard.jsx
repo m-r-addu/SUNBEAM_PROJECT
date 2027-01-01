@@ -16,8 +16,14 @@ import {
     Clock,
     PieChart,
     ArrowRight,
-    Plus
+    Plus,
+    FileDown,
+    LoaderCircle
 } from "lucide-react";
+
+import { getAdminReport } from "../../../../services/admin/reportService";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 import Sidebar from "../../components/sidebar/sidebar";
 import "./dashboard.css";
@@ -43,6 +49,7 @@ export default function Dashboard() {
 
     const [stats, setStats] = useState(initialStats);
     const [logs, setLogs] = useState([]);
+    const [generatingReport, setGeneratingReport] = useState(false);
 
     /* =========================================
        FETCH ADMIN DASHBOARD
@@ -147,6 +154,291 @@ export default function Dashboard() {
 
     }, [navigate]);
 
+
+    /* =========================================
+       GENERATE AND DOWNLOAD ADMIN PDF REPORT
+    ========================================= */
+
+    const handleGenerateReport = async () => {
+        if (generatingReport) return;
+
+        setGeneratingReport(true);
+
+        try {
+            const response = await getAdminReport();
+            const report = response?.report;
+
+            if (!response?.success || !report) {
+                throw new Error(response?.message || "Report data is unavailable.");
+            }
+
+            const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const safeValue = (value) => {
+                if (value === null || value === undefined || value === "") return "—";
+                if (typeof value === "object") return JSON.stringify(value);
+                return String(value);
+            };
+
+            const titleCase = (value) => String(value)
+                .replace(/_/g, " ")
+                .replace(/([a-z])([A-Z])/g, "$1 $2")
+                .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+            const addFooter = () => {
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let page = 1; page <= totalPages; page += 1) {
+                    doc.setPage(page);
+                    doc.setDrawColor(225, 220, 242);
+                    doc.line(14, pageHeight - 12, pageWidth - 14, pageHeight - 12);
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8);
+                    doc.setTextColor(110, 105, 140);
+                    doc.text("CourseHub | Admin Report", 14, pageHeight - 7);
+                    doc.text(`Page ${page} of ${totalPages}`, pageWidth - 14, pageHeight - 7, { align: "right" });
+                }
+            };
+
+            const addSection = (heading, rows) => {
+                const data = Array.isArray(rows) ? rows : [];
+                doc.addPage();
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(18);
+                doc.setTextColor(28, 25, 70);
+                doc.text(heading, 14, 19);
+                doc.setDrawColor(120, 56, 245);
+                doc.setLineWidth(1.1);
+                doc.line(14, 24, 62, 24);
+
+                if (!data.length) {
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(11);
+                    doc.setTextColor(120, 115, 145);
+                    doc.text("No records available.", 14, 36);
+                    return;
+                }
+
+                const columns = [...new Set(data.flatMap((row) =>
+                    row && typeof row === "object" && !Array.isArray(row) ? Object.keys(row) : ["value"]
+                ))];
+                const body = data.map((row) => columns.map((key) =>
+                    safeValue(key === "value" ? row : row?.[key])
+                ));
+
+                autoTable(doc, {
+                    startY: 31,
+                    head: [columns.map(titleCase)],
+                    body,
+                    theme: "grid",
+                    styles: {
+                        font: "helvetica",
+                        fontSize: 8,
+                        cellPadding: 2.5,
+                        overflow: "linebreak",
+                        textColor: [45, 43, 75],
+                        lineColor: [229, 225, 242],
+                        lineWidth: 0.15
+                    },
+                    headStyles: {
+                        fillColor: [91, 33, 190],
+                        textColor: [255, 255, 255],
+                        fontStyle: "bold"
+                    },
+                    alternateRowStyles: { fillColor: [248, 246, 255] },
+                    margin: { left: 14, right: 14, bottom: 17 },
+                    didDrawPage: () => {
+                        doc.setFontSize(8);
+                    }
+                });
+            };
+
+            // Teaching logs need a purpose-built layout. A single table with
+            // every database column makes the columns too narrow to read.
+            const addTeachingLogSection = (rows) => {
+                const data = Array.isArray(rows) ? rows : [];
+                doc.addPage();
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(18);
+                doc.setTextColor(28, 25, 70);
+                doc.text("Teaching Log Report", 14, 19);
+                doc.setDrawColor(120, 56, 245);
+                doc.setLineWidth(1.1);
+                doc.line(14, 24, 62, 24);
+
+                if (!data.length) {
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(11);
+                    doc.setTextColor(120, 115, 145);
+                    doc.text("No teaching log records available.", 14, 36);
+                    return;
+                }
+
+                const value = (row, ...keys) => {
+                    for (const key of keys) {
+                        if (row?.[key] !== undefined && row?.[key] !== null && row?.[key] !== "") {
+                            return safeValue(row[key]);
+                        }
+                    }
+                    return "—";
+                };
+
+                const tableOptions = {
+                    theme: "grid",
+                    styles: {
+                        font: "helvetica",
+                        fontSize: 7,
+                        cellPadding: 2,
+                        overflow: "linebreak",
+                        valign: "middle",
+                        textColor: [45, 43, 75],
+                        lineColor: [229, 225, 242],
+                        lineWidth: 0.15
+                    },
+                    headStyles: {
+                        fillColor: [91, 33, 190],
+                        textColor: [255, 255, 255],
+                        fontStyle: "bold",
+                        fontSize: 7
+                    },
+                    alternateRowStyles: { fillColor: [248, 246, 255] },
+                    margin: { left: 14, right: 14, bottom: 17 },
+                    pageBreak: "auto",
+                    rowPageBreak: "avoid"
+                };
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(40, 37, 78);
+                doc.text("Schedule and Staff Details", 14, 34);
+                autoTable(doc, {
+                    ...tableOptions,
+                    startY: 38,
+                    head: [["Log ID", "Schedule ID", "Schedule Date", "Course", "Module", "Staff", "Staff Email"]],
+                    body: data.map(row => [
+                        value(row, "log_id"), value(row, "schedule_id"), value(row, "schedule_date"),
+                        value(row, "course_name"), value(row, "module_name"),
+                        value(row, "staff_name"), value(row, "staff_email")
+                    ]),
+                    columnStyles: {
+                        0: { cellWidth: 13 }, 1: { cellWidth: 17 }, 2: { cellWidth: 25 },
+                        3: { cellWidth: 39 }, 4: { cellWidth: 35 }, 5: { cellWidth: 35 },
+                        6: { cellWidth: "auto" }
+                    }
+                });
+
+                let nextY = doc.lastAutoTable.finalY + 10;
+                if (nextY > pageHeight - 55) {
+                    doc.addPage();
+                    nextY = 20;
+                }
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(40, 37, 78);
+                doc.text("Teaching Details", 14, nextY);
+                autoTable(doc, {
+                    ...tableOptions,
+                    startY: nextY + 4,
+                    head: [["Log ID", "Session Type", "Scheduled Start", "Scheduled End", "Actual Start", "Actual End", "Hours", "Topics Covered"]],
+                    body: data.map(row => [
+                        value(row, "log_id"), value(row, "session_type"), value(row, "start_time"),
+                        value(row, "end_time"), value(row, "actual_start_time"),
+                        value(row, "actual_end_time"), value(row, "hours_completed"),
+                        value(row, "topics_covered")
+                    ]),
+                    columnStyles: {
+                        0: { cellWidth: 13 }, 1: { cellWidth: 22 }, 2: { cellWidth: 23 },
+                        3: { cellWidth: 23 }, 4: { cellWidth: 23 }, 5: { cellWidth: 23 },
+                        6: { cellWidth: 16 }, 7: { cellWidth: "auto" }
+                    }
+                });
+
+                nextY = doc.lastAutoTable.finalY + 10;
+                if (nextY > pageHeight - 55) {
+                    doc.addPage();
+                    nextY = 20;
+                }
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(40, 37, 78);
+                doc.text("Approval and Review Details", 14, nextY);
+                autoTable(doc, {
+                    ...tableOptions,
+                    startY: nextY + 4,
+                    head: [["Log ID", "Status", "Rejection Reason", "Reviewed By", "Reviewer Name", "Reviewed At", "Submitted At", "Updated At"]],
+                    body: data.map(row => [
+                        value(row, "log_id"), value(row, "status"), value(row, "rejection_reason"),
+                        value(row, "reviewed_by"), value(row, "reviewer_name"),
+                        value(row, "reviewed_at"), value(row, "submitted_at"), value(row, "updated_at")
+                    ]),
+                    columnStyles: {
+                        0: { cellWidth: 13 }, 1: { cellWidth: 20 }, 2: { cellWidth: 42 },
+                        3: { cellWidth: 20 }, 4: { cellWidth: 28 }, 5: { cellWidth: 32 },
+                        6: { cellWidth: 32 }, 7: { cellWidth: "auto" }
+                    }
+                });
+            };
+
+            // Cover and overview page
+            doc.setFillColor(248, 246, 255);
+            doc.rect(0, 0, pageWidth, pageHeight, "F");
+            doc.setFillColor(91, 33, 190);
+            doc.roundedRect(14, 14, pageWidth - 28, 42, 5, 5, "F");
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(25);
+            doc.setTextColor(255, 255, 255);
+            doc.text("CourseHub", 24, 32);
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text("Administrator Report", 24, 44);
+
+            doc.setTextColor(40, 37, 78);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(17);
+            doc.text("Report Overview", 14, 72);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(105, 100, 135);
+            const generatedAt = report.generatedAt || response.generatedAt || new Date().toISOString();
+            doc.text(`Generated: ${new Date(generatedAt).toLocaleString()}`, 14, 79);
+
+            const overview = report.overview || {};
+            const overviewEntries = Object.entries(overview);
+            const overviewRows = overviewEntries.map(([key, value]) => [titleCase(key), safeValue(value)]);
+            if (overviewRows.length) {
+                autoTable(doc, {
+                    startY: 87,
+                    head: [["Metric", "Value"]],
+                    body: overviewRows,
+                    theme: "grid",
+                    styles: { fontSize: 9, cellPadding: 3, textColor: [45, 43, 75], lineColor: [229, 225, 242] },
+                    headStyles: { fillColor: [91, 33, 190], textColor: [255, 255, 255] },
+                    alternateRowStyles: { fillColor: [248, 246, 255] },
+                    margin: { left: 14, right: 14, bottom: 17 }
+                });
+            } else {
+                doc.setFontSize(10);
+                doc.text("Overview metrics are not available.", 14, 91);
+            }
+
+            addSection("Course-wise Report", report.courseReport?.data);
+            addSection("Staff Performance Report", report.staffReport?.data);
+            addSection("Module-wise Report", report.moduleReport?.data);
+            addSection("Complete Schedule Report", report.scheduleReport?.data);
+            addTeachingLogSection(report.teachingLogReport?.data);
+            addSection("Monthly Schedule Report", report.monthlyScheduleReport);
+            addSection("Monthly Teaching Hours Report", report.monthlyTeachingHoursReport);
+
+            addFooter();
+            const date = new Date().toISOString().slice(0, 10);
+            doc.save(`CourseHub_Admin_Report_${date}.pdf`);
+        } catch (error) {
+            console.error("Generate report error:", error);
+            window.alert(error?.response?.data?.message || error.message || "Unable to generate the report.");
+        } finally {
+            setGeneratingReport(false);
+        }
+    };
 
     /* =========================================
        STATISTICS CARDS
@@ -348,13 +640,24 @@ export default function Dashboard() {
                     <section className="admin-dashboard-welcome">
 
                         <div className="admin-welcome-content">
-
                             <h1>
                                 Welcome back, <span>Admin!</span> 👋
                             </h1>
-
-
                         </div>
+
+                        <button
+                            type="button"
+                            className="admin-generate-report-btn"
+                            onClick={handleGenerateReport}
+                            disabled={generatingReport}
+                        >
+                            {generatingReport ? (
+                                <LoaderCircle size={19} className="admin-report-spinner" />
+                            ) : (
+                                <FileDown size={19} />
+                            )}
+                            <span>{generatingReport ? "Generating Report..." : "Generate Report"}</span>
+                        </button>
 
                     </section>
 

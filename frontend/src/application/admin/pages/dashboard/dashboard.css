@@ -989,3 +989,54 @@
 
   line-height: 1.6;
 }
+
+/* =========================================
+   GENERATE REPORT BUTTON
+========================================= */
+
+.admin-generate-report-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 13px 20px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #7435f5, #4b16d2);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 15px #5820d52b;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.admin-generate-report-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px #5820d540;
+}
+
+.admin-generate-report-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.admin-generate-report-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.admin-report-spinner {
+  animation: admin-report-spin 0.9s linear infinite;
+}
+
+@keyframes admin-report-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .admin-generate-report-btn {
+    width: 100%;
+  }
+}

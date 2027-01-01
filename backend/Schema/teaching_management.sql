@@ -198,6 +198,24 @@ CREATE TABLE teaching_logs (
  CHECK (hours_completed >= 0)
 ) ENGINE=InnoDB;
 
+CREATE TABLE teaching_log_attachments (
+    attachment_id INT PRIMARY KEY AUTO_INCREMENT,
+
+    log_id INT NOT NULL,
+
+    file_name VARCHAR(255) NOT NULL,
+    file_path VARCHAR(500) NOT NULL,
+    file_type VARCHAR(100) NOT NULL,
+    file_size BIGINT NOT NULL,
+
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_attachment_teaching_log
+        FOREIGN KEY (log_id)
+        REFERENCES teaching_logs(log_id)
+        ON DELETE CASCADE
+);
+
 -- DEMO DATA: replace placeholder passwords with bcrypt hashes before login.
 INSERT INTO users (user_id,name,email,password,phone,designation,role,status) VALUES
 (1,'Admin User','admin@example.com','$2b$10$j4UH0l3xz0umXoiNdvytDO1IqQeYa7MlLEkkEzEHFOUfMFljbuM06','9876543210','System Administrator','admin','active');

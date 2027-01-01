@@ -73,7 +73,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
 
-              <Link to="/register" className="hero-primary-btn">
+              <Link to="/app" className="hero-primary-btn">
                 <ArrowRight size={22} />
                 Get Started Free
               </Link>

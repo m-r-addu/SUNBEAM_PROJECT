@@ -565,7 +565,6 @@ export default function DailySchedule() {
 
                             <div>
                                 <h1>Daily Schedule</h1>
-                                <p>Create and manage daily teaching sessions.</p>
                             </div>
                         </div>
 

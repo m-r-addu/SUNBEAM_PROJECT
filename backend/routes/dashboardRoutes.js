@@ -27,14 +27,17 @@ router.get(
                     (SELECT COUNT(*)
                      FROM users
                      WHERE role = 'staff'
-                     AND status = 'active') AS active_staff,
+                     AND status = 'active')
+                     AS active_staff,
 
                     (SELECT COUNT(*)
-                     FROM courses) AS total_courses,
+                     FROM courses)
+                     AS total_courses,
 
                     (SELECT COUNT(*)
                      FROM courses
-                     WHERE status = 'active') AS ongoing_courses,
+                     WHERE status = 'ongoing')
+                     AS ongoing_courses,
 
                     (SELECT COUNT(*)
                      FROM courses
@@ -42,7 +45,13 @@ router.get(
                      AS upcoming_courses,
 
                     (SELECT COUNT(*)
-                     FROM schedules) AS total_schedules,
+                     FROM courses
+                     WHERE status = 'completed')
+                     AS completed_courses,
+
+                    (SELECT COUNT(*)
+                     FROM schedules)
+                     AS total_schedules,
 
                     (SELECT COUNT(*)
                      FROM schedules
@@ -55,20 +64,29 @@ router.get(
                 SELECT
                     COUNT(*) AS total_logs,
 
-                    SUM(CASE
-                        WHEN status = 'pending' THEN 1
-                        ELSE 0
-                    END) AS pending_logs,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN status = 'pending'
+                            THEN 1
+                            ELSE 0
+                        END
+                    ), 0) AS pending_logs,
 
-                    SUM(CASE
-                        WHEN status = 'approved' THEN 1
-                        ELSE 0
-                    END) AS approved_logs,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN status = 'approved'
+                            THEN 1
+                            ELSE 0
+                        END
+                    ), 0) AS approved_logs,
 
-                    SUM(CASE
-                        WHEN status = 'rejected' THEN 1
-                        ELSE 0
-                    END) AS rejected_logs,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN status = 'rejected'
+                            THEN 1
+                            ELSE 0
+                        END
+                    ), 0) AS rejected_logs,
 
                     COALESCE(SUM(
                         CASE
@@ -91,12 +109,14 @@ router.get(
             });
 
         } catch (error) {
+
             console.error("Admin Dashboard Error:", error);
 
             return res.status(500).json({
                 success: false,
                 message: "Server error"
             });
+
         }
     }
 );

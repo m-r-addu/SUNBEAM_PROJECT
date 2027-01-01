@@ -1,13 +1,80 @@
-
 const express = require("express");
 const router = express.Router();
 
 const db = require("../utils/db");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 
 const {
     authenticate,
     authorizeRoles
 } = require("../middleware/authMiddleware");
+
+// =====================================================
+// TEACHING LOG ATTACHMENT UPLOAD CONFIGURATION
+// =====================================================
+
+const uploadDirectory = path.join(
+    __dirname,
+    "../uploads/teaching-logs"
+);
+
+if (!fs.existsSync(uploadDirectory)) {
+    fs.mkdirSync(uploadDirectory, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadDirectory);
+    },
+    filename: (req, file, cb) => {
+        const extension = path.extname(file.originalname).toLowerCase();
+
+        const uniqueName =
+            `${Date.now()}-${Math.round(Math.random() * 1E9)}${extension}`;
+
+        cb(null, uniqueName);
+    }
+});
+
+const allowedExtensions = [
+    ".pdf",
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".ppt",
+    ".pptx",
+    ".doc",
+    ".docx"
+];
+
+const upload = multer({
+    storage,
+
+    fileFilter: (req, file, cb) => {
+        const extension = path.extname(file.originalname).toLowerCase();
+
+        if (allowedExtensions.includes(extension)) {
+            return cb(null, true);
+        }
+
+        return cb(new Error("Unsupported attachment file type"));
+    },
+
+    limits: {
+        fileSize: 20 * 1024 * 1024,
+        files: 10
+    }
+});
+
+const removeUploadedFiles = (files = []) => {
+    files.forEach(file => {
+        if (file && fs.existsSync(file.path)) {
+            fs.unlinkSync(file.path);
+        }
+    });
+};
 
 
 // =====================================================
@@ -15,6 +82,7 @@ const {
 // POST /api/logs/add
 // Access: Staff only
 // =====================================================
+
 
 router.post(
     "/add",
@@ -31,8 +99,9 @@ router.post(
             remarks
         } = req.body;
 
-        // Get logged-in staff ID from JWT
         const staff_id = req.user.user_id;
+
+        let connection;
 
         try {
 
@@ -62,33 +131,51 @@ router.post(
             // Validate completed hours
             if (
                 !Number.isFinite(Number(hoursCompleted)) ||
-                Number(hoursCompleted) < 0
+                Number(hoursCompleted) <= 0
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Hours completed must be a valid non-negative number"
+                    message: "Hours completed must be a valid positive number"
                 });
             }
 
-            // Check whether the schedule exists
-            // and is assigned to the logged-in staff member
-            const [schedules] = await db.query(
-                `SELECT schedule_id
+            connection = await db.getConnection();
+
+            await connection.beginTransaction();
+
+            // Check schedule ownership and lock the schedule
+            const [schedules] = await connection.query(
+                `SELECT schedule_id, status
                  FROM schedules
                  WHERE schedule_id = ?
-                 AND staff_id = ?`,
+                 AND staff_id = ?
+                 FOR UPDATE`,
                 [scheduleId, staff_id]
             );
 
             if (schedules.length === 0) {
+
+                await connection.rollback();
+
                 return res.status(404).json({
                     success: false,
                     message: "Schedule not found or not assigned to you"
                 });
             }
 
-            // Insert teaching log with pending status
-            const [result] = await db.query(
+            // Only scheduled sessions can receive a new log
+            if (schedules[0].status !== "scheduled") {
+
+                await connection.rollback();
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Teaching log can only be created for scheduled sessions"
+                });
+            }
+
+            // Create teaching log
+            const [result] = await connection.query(
                 `INSERT INTO teaching_logs
                 (
                     schedule_id,
@@ -112,18 +199,33 @@ router.post(
                 ]
             );
 
+            // Mark this schedule as completed
+            await connection.query(
+                `UPDATE schedules
+                 SET status = 'completed'
+                 WHERE schedule_id = ?
+                 AND staff_id = ?`,
+                [scheduleId, staff_id]
+            );
+
+            await connection.commit();
+
             return res.status(201).json({
                 success: true,
-                message: "Teaching log submitted successfully",
+                message: "Teaching log submitted and schedule marked completed",
                 log_id: result.insertId,
-                status: "pending"
+                status: "pending",
+                schedule_status: "completed"
             });
 
         } catch (error) {
 
+            if (connection) {
+                await connection.rollback();
+            }
+
             console.log(error);
 
-            // Prevent duplicate logs for the same schedule
             if (error.code === "ER_DUP_ENTRY") {
                 return res.status(409).json({
                     success: false,
@@ -136,9 +238,16 @@ router.post(
                 message: "Failed to submit teaching log",
                 error: error.message
             });
+
+        } finally {
+
+            if (connection) {
+                connection.release();
+            }
         }
     }
 );
+
 
 
 // =====================================================
@@ -153,12 +262,10 @@ router.get(
     authorizeRoles("staff"),
     async (req, res) => {
 
-        // Get logged-in staff ID
         const staff_id = req.user.user_id;
 
         try {
 
-            // Fetch teaching logs submitted by this staff member
             const [logs] = await db.query(
                 `SELECT
                     tl.log_id,
@@ -205,10 +312,30 @@ router.get(
                 [staff_id]
             );
 
+            for (const log of logs) {
+
+                const [attachments] = await db.query(
+                    `SELECT
+                        attachment_id,
+                        log_id,
+                        file_name,
+                        file_path,
+                        file_type,
+                        file_size,
+                        uploaded_at
+                     FROM teaching_log_attachments
+                     WHERE log_id = ?
+                     ORDER BY uploaded_at DESC`,
+                    [log.log_id]
+                );
+
+                log.attachments = attachments;
+            }
+
             return res.status(200).json({
                 success: true,
                 count: logs.length,
-                logs: logs
+                logs
             });
 
         } catch (error) {
@@ -239,7 +366,6 @@ router.get(
 
         try {
 
-            // Fetch teaching logs submitted by all staff members
             const [logs] = await db.query(
                 `SELECT
                     tl.log_id,
@@ -284,10 +410,30 @@ router.get(
                  ORDER BY tl.submitted_at DESC`
             );
 
+            for (const log of logs) {
+
+                const [attachments] = await db.query(
+                    `SELECT
+                        attachment_id,
+                        log_id,
+                        file_name,
+                        file_path,
+                        file_type,
+                        file_size,
+                        uploaded_at
+                     FROM teaching_log_attachments
+                     WHERE log_id = ?
+                     ORDER BY uploaded_at DESC`,
+                    [log.log_id]
+                );
+
+                log.attachments = attachments;
+            }
+
             return res.status(200).json({
                 success: true,
                 count: logs.length,
-                logs: logs
+                logs
             });
 
         } catch (error) {
@@ -305,7 +451,317 @@ router.get(
 
 
 // =====================================================
-// 4. GET TEACHING LOG BY ID
+// 4. UPLOAD TEACHING LOG ATTACHMENTS
+// POST /api/logs/:logId/attachments
+// Access: Staff only
+// =====================================================
+
+router.post(
+    "/:logId/attachments",
+    authenticate,
+    authorizeRoles("staff"),
+
+    (req, res, next) => {
+
+        upload.array("attachments", 10)(req, res, error => {
+
+            if (error) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message || "Attachment upload failed"
+                });
+            }
+
+            next();
+        });
+    },
+
+    async (req, res) => {
+
+        const { logId } = req.params;
+        const staff_id = req.user.user_id;
+
+        try {
+
+            if (!req.files || req.files.length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please select at least one attachment"
+                });
+            }
+
+            const [logs] = await db.query(
+                `SELECT log_id, status
+                 FROM teaching_logs
+                 WHERE log_id = ?
+                 AND staff_id = ?`,
+                [logId, staff_id]
+            );
+
+            if (logs.length === 0) {
+
+                removeUploadedFiles(req.files);
+
+                return res.status(404).json({
+                    success: false,
+                    message: "Teaching log not found or not owned by you"
+                });
+            }
+
+            if (logs[0].status !== "approved") {
+                removeUploadedFiles(req.files);
+
+                return res.status(403).json({
+                    success: false,
+                    message: "Attachments can only be managed for approved teaching logs"
+                });
+            }
+
+            const values = req.files.map(file => [
+                logId,
+                file.originalname,
+                `uploads/teaching-logs/${file.filename}`,
+                file.mimetype,
+                file.size
+            ]);
+
+            await db.query(
+                `INSERT INTO teaching_log_attachments
+                    (log_id, file_name, file_path, file_type, file_size)
+                 VALUES ?`,
+                [values]
+            );
+
+            const [attachments] = await db.query(
+                `SELECT
+                    attachment_id,
+                    log_id,
+                    file_name,
+                    file_path,
+                    file_type,
+                    file_size,
+                    uploaded_at
+                 FROM teaching_log_attachments
+                 WHERE log_id = ?
+                 ORDER BY uploaded_at DESC`,
+                [logId]
+            );
+
+            return res.status(201).json({
+                success: true,
+                message: "Teaching log attachments uploaded successfully",
+                count: req.files.length,
+                attachments
+            });
+
+        } catch (error) {
+
+            console.log(error);
+
+            removeUploadedFiles(req.files);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to upload teaching log attachments",
+                error: error.message
+            });
+        }
+    }
+);
+
+
+// =====================================================
+// 5. DOWNLOAD TEACHING LOG ATTACHMENT
+// GET /api/logs/:logId/attachments/:attachmentId
+// Access: Admin and Staff (own logs only)
+// =====================================================
+
+router.get(
+    "/:logId/attachments/:attachmentId",
+    authenticate,
+    authorizeRoles("admin", "staff"),
+    async (req, res) => {
+
+        const { logId, attachmentId } = req.params;
+
+        const userId = req.user.user_id;
+        const role = req.user.role;
+
+        try {
+
+            const [rows] = await db.query(
+                `SELECT
+                    a.attachment_id,
+                    a.file_name,
+                    a.file_path,
+                    a.file_type,
+                    tl.staff_id
+
+                 FROM teaching_log_attachments a
+
+                 INNER JOIN teaching_logs tl
+                    ON a.log_id = tl.log_id
+
+                 WHERE a.attachment_id = ?
+                 AND a.log_id = ?`,
+                [attachmentId, logId]
+            );
+
+            if (rows.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Attachment not found"
+                });
+            }
+
+            const attachment = rows[0];
+
+            if (
+                role === "staff" &&
+                Number(attachment.staff_id) !== Number(userId)
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Access denied"
+                });
+            }
+
+            const absolutePath = path.resolve(
+                __dirname,
+                "..",
+                attachment.file_path
+            );
+
+            if (
+                !absolutePath.startsWith(
+                    path.resolve(uploadDirectory) + path.sep
+                )
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid attachment path"
+                });
+            }
+
+            if (!fs.existsSync(absolutePath)) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Attachment file is missing from storage"
+                });
+            }
+
+            res.setHeader("Content-Type", attachment.file_type);
+
+            return res.download(
+                absolutePath,
+                attachment.file_name
+            );
+
+        } catch (error) {
+
+            console.log(error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to retrieve attachment",
+                error: error.message
+            });
+        }
+    }
+);
+
+
+// =====================================================
+// 6. DELETE TEACHING LOG ATTACHMENT
+// DELETE /api/logs/:logId/attachments/:attachmentId
+// Access: Staff only
+// =====================================================
+
+router.delete(
+    "/:logId/attachments/:attachmentId",
+    authenticate,
+    authorizeRoles("staff"),
+    async (req, res) => {
+
+        const { logId, attachmentId } = req.params;
+        const staff_id = req.user.user_id;
+
+        try {
+
+            const [rows] = await db.query(
+                `SELECT
+                    a.attachment_id,
+                    a.file_path,
+                    tl.status
+
+                 FROM teaching_log_attachments a
+
+                 INNER JOIN teaching_logs tl
+                    ON a.log_id = tl.log_id
+
+                 WHERE a.attachment_id = ?
+                 AND a.log_id = ?
+                 AND tl.staff_id = ?`,
+                [attachmentId, logId, staff_id]
+            );
+
+            if (rows.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Attachment not found or not owned by you"
+                });
+            }
+
+            if (rows[0].status !== "approved") {
+                return res.status(403).json({
+                    success: false,
+                    message: "Attachments can only be managed for approved teaching logs"
+                });
+            }
+
+            await db.query(
+                `DELETE FROM teaching_log_attachments
+                 WHERE attachment_id = ?
+                 AND log_id = ?`,
+                [attachmentId, logId]
+            );
+
+            const absolutePath = path.resolve(
+                __dirname,
+                "..",
+                rows[0].file_path
+            );
+
+            if (
+                absolutePath.startsWith(
+                    path.resolve(uploadDirectory) + path.sep
+                ) &&
+                fs.existsSync(absolutePath)
+            ) {
+                fs.unlinkSync(absolutePath);
+            }
+
+            return res.status(200).json({
+                success: true,
+                message: "Attachment deleted successfully"
+            });
+
+        } catch (error) {
+
+            console.log(error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to delete attachment",
+                error: error.message
+            });
+        }
+    }
+);
+
+
+// =====================================================
+// 7. GET TEACHING LOG BY ID
 // GET /api/logs/:logId
 // Access: Admin and Staff (own logs only)
 // =====================================================
@@ -323,7 +779,6 @@ router.get(
 
         try {
 
-            // Fetch selected teaching log
             const [logs] = await db.query(
                 `SELECT
                     tl.*,
@@ -357,7 +812,6 @@ router.get(
                 [logId]
             );
 
-            // Check whether teaching log exists
             if (logs.length === 0) {
                 return res.status(404).json({
                     success: false,
@@ -367,7 +821,6 @@ router.get(
 
             const log = logs[0];
 
-            // Staff can access only their own logs
             if (
                 role === "staff" &&
                 Number(log.staff_id) !== Number(userId)
@@ -378,10 +831,26 @@ router.get(
                 });
             }
 
-            // Admin can access any teaching log
+            const [attachments] = await db.query(
+                `SELECT
+                    attachment_id,
+                    log_id,
+                    file_name,
+                    file_path,
+                    file_type,
+                    file_size,
+                    uploaded_at
+                 FROM teaching_log_attachments
+                 WHERE log_id = ?
+                 ORDER BY uploaded_at DESC`,
+                [logId]
+            );
+
+            log.attachments = attachments;
+
             return res.status(200).json({
                 success: true,
-                log: log
+                log
             });
 
         } catch (error) {
@@ -399,7 +868,7 @@ router.get(
 
 
 // =====================================================
-// 5. UPDATE TEACHING LOG
+// 8. UPDATE TEACHING LOG
 // PUT /api/logs/:logId
 // Access: Staff (own pending or rejected logs only)
 // =====================================================
@@ -424,7 +893,6 @@ router.put(
 
         try {
 
-            // Validate required fields
             if (
                 !topicsCovered ||
                 !actualStartTime ||
@@ -438,7 +906,6 @@ router.put(
                 });
             }
 
-            // Validate actual session timing
             if (actualStartTime >= actualEndTime) {
                 return res.status(400).json({
                     success: false,
@@ -446,7 +913,6 @@ router.put(
                 });
             }
 
-            // Validate completed hours
             if (
                 !Number.isFinite(Number(hoursCompleted)) ||
                 Number(hoursCompleted) < 0
@@ -457,7 +923,6 @@ router.put(
                 });
             }
 
-            // Check whether log exists and belongs to staff
             const [logs] = await db.query(
                 `SELECT log_id, status
                  FROM teaching_logs
@@ -475,7 +940,6 @@ router.put(
 
             const log = logs[0];
 
-            // Approved logs cannot be edited
             if (
                 log.status !== "pending" &&
                 log.status !== "rejected"
@@ -486,9 +950,6 @@ router.put(
                 });
             }
 
-            // Update teaching log
-            // Reset status to pending after editing
-            // Clear previous review information
             await db.query(
                 `UPDATE teaching_logs
                  SET topics_covered = ?,
@@ -533,7 +994,7 @@ router.put(
 
 
 // =====================================================
-// 6. DELETE TEACHING LOG
+// 9. DELETE TEACHING LOG
 // DELETE /api/logs/:logId
 // Access: Staff (own pending or rejected logs only)
 // =====================================================
@@ -545,12 +1006,10 @@ router.delete(
     async (req, res) => {
 
         const { logId } = req.params;
-
         const staff_id = req.user.user_id;
 
         try {
 
-            // Check whether log exists and belongs to staff
             const [logs] = await db.query(
                 `SELECT log_id, status
                  FROM teaching_logs
@@ -568,7 +1027,6 @@ router.delete(
 
             const log = logs[0];
 
-            // Approved logs cannot be deleted
             if (
                 log.status !== "pending" &&
                 log.status !== "rejected"
@@ -579,13 +1037,32 @@ router.delete(
                 });
             }
 
-            // Delete teaching log
+            const [attachments] = await db.query(
+                `SELECT file_path
+                 FROM teaching_log_attachments
+                 WHERE log_id = ?`,
+                [logId]
+            );
+
             await db.query(
                 `DELETE FROM teaching_logs
                  WHERE log_id = ?
                  AND staff_id = ?`,
                 [logId, staff_id]
             );
+
+            attachments.forEach(attachment => {
+
+                const absolutePath = path.join(
+                    __dirname,
+                    "..",
+                    attachment.file_path
+                );
+
+                if (fs.existsSync(absolutePath)) {
+                    fs.unlinkSync(absolutePath);
+                }
+            });
 
             return res.status(200).json({
                 success: true,
@@ -607,7 +1084,7 @@ router.delete(
 
 
 // =====================================================
-// 7. REVIEW TEACHING LOG
+// 10. REVIEW TEACHING LOG
 // PUT /api/logs/:logId/review
 // Access: Admin only
 // =====================================================
@@ -625,10 +1102,8 @@ router.put(
             rejectionReason
         } = req.body;
 
-        // Get logged-in admin ID
         const reviewed_by = req.user.user_id;
 
-        // Validate review status
         if (
             status !== "approved" &&
             status !== "rejected"
@@ -639,7 +1114,6 @@ router.put(
             });
         }
 
-        // Rejection reason is mandatory for rejected logs
         if (
             status === "rejected" &&
             (!rejectionReason || !rejectionReason.trim())
@@ -654,12 +1128,10 @@ router.put(
 
         try {
 
-            // Get database connection for transaction
             connection = await db.getConnection();
 
             await connection.beginTransaction();
 
-            // Check whether teaching log exists
             const [logs] = await connection.query(
                 `SELECT
                     tl.log_id,
@@ -695,7 +1167,6 @@ router.put(
 
             const log = logs[0];
 
-            // Only pending logs can be reviewed
             if (log.status !== "pending") {
 
                 await connection.rollback();
@@ -706,7 +1177,6 @@ router.put(
                 });
             }
 
-            // Update teaching log review details
             await connection.query(
                 `UPDATE teaching_logs
                  SET status = ?,
@@ -717,16 +1187,15 @@ router.put(
                 [
                     status,
                     reviewed_by,
-                    status === "rejected" ? rejectionReason.trim() : null,
+                    status === "rejected"
+                        ? rejectionReason.trim()
+                        : null,
                     logId
                 ]
             );
 
-            // When approved, check whether all staff assigned
-            // to the same session have submitted approved logs.
             if (status === "approved") {
 
-                // Find all schedules matching this shared session
                 const [sessionCounts] = await connection.query(
                     `SELECT
                         COUNT(s.schedule_id) AS total_sessions,
@@ -766,8 +1235,6 @@ router.put(
                 const approvedLogs =
                     Number(sessionCounts[0].approved_logs || 0);
 
-                // Mark matching daily sessions completed
-                // only when every assigned staff member's log is approved
                 if (
                     totalSessions > 0 &&
                     totalSessions === approvedLogs
@@ -821,7 +1288,6 @@ router.put(
 
         } finally {
 
-            // Release database connection
             if (connection) {
                 connection.release();
             }

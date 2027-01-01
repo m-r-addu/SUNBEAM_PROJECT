@@ -1,6 +1,7 @@
-import Header from "../components/header";
+import Header from "../../components/header/header";
 import { Link } from "react-router-dom";
-import homeBookImg from "../../assets/homebookimg.png";
+import homeBookImg from "../../../assets/homebookimg.png";
+import Decoration from "../../../commoncomponents/footerdecoration/footerdecoration";
 import {
   Rocket,
   ArrowRight,
@@ -63,15 +64,23 @@ export default function Home() {
               <br />
               Limits with
               <br />
-              <span>CourseHub</span>
+              <span>CourseTool</span>
             </h1>
 
             <p className="hero-description">
               Access high-quality courses, track your progress,
               and unlock new opportunities in your career.
             </p>
+            <div className="hero-actions">
 
-            
+              <Link to="/app" className="hero-primary-btn">
+                <ArrowRight size={22} />
+                Get Started Free
+              </Link>
+
+            </div>
+
+
           </div>
 
           {/* Right Illustration */}
@@ -135,11 +144,7 @@ export default function Home() {
 
         </section>
 
-        {/* Decorative Bottom Waves */}
-        <div className="home-decoration">
-          <div className="decoration-wave wave-one"></div>
-          <div className="decoration-wave wave-two"></div>
-        </div>
+        <Decoration/>
 
       </div>
     </>

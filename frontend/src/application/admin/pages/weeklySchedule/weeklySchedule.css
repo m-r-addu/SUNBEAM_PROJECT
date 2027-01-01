@@ -1,0 +1,863 @@
+/* COURSEHUB - WEEKLY SCHEDULE */
+
+.admin-weekly-layout {
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f9f8ff, #f0ebff);
+    font-family: "Inter", sans-serif;
+    color: #62657e;
+}
+
+.admin-weekly-right {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh
+}
+
+.ch-weekly {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px;
+    overflow-x: clip;
+    background: linear-gradient(135deg, #f9f8ff, #f0ebff)
+}
+
+.admin-weekly-wave {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    height: 420px;
+    pointer-events: none
+}
+
+.ch-weekly-header,
+.ch-weekly-stats,
+.ch-weekly-panel {
+    position: relative;
+    z-index: 1
+}
+
+
+.ch-weekly-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 27px
+}
+
+.ch-weekly-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px
+}
+
+.ch-weekly-title-icon {
+    display: grid;
+    place-items: center;
+    width: 51px;
+    height: 51px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #936cf2, #6038d2);
+    color: #fff;
+    box-shadow: 0 6px 15px #7449df35
+}
+
+.ch-weekly-heading h1 {
+    margin: 0;
+    background: linear-gradient(110deg, #5832c8, #946cf0);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -.7px
+}
+
+.ch-weekly-heading p {
+    margin: 6px 0 0;
+    color: #9291a7;
+    font-size: 12px
+}
+
+.ch-weekly-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 45px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #8059eb, #6038d2);
+    color: #fff;
+    font: 700 12px inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 15px #6945d633
+}
+
+.ch-weekly-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px
+}
+
+.ch-weekly-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 95px;
+    padding: 16px;
+    border: 1px solid #ece9f4;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 18px #34276d08
+}
+
+.ch-weekly-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 47px;
+    height: 47px;
+    flex-shrink: 0;
+    border-radius: 14px
+}
+
+.ch-weekly-stat-icon.purple {
+    background: #f0ebff;
+    color: #7651df
+}
+
+.ch-weekly-stat-icon.blue {
+    background: #eaf2ff;
+    color: #4389e9
+}
+
+.ch-weekly-stat-icon.green {
+    background: #e7f8f0;
+    color: #2eaa7b
+}
+
+.ch-weekly-stat-card span {
+    display: block;
+    margin-bottom: 5px;
+    color: #9292a5;
+    font-size: 11px;
+    font-weight: 650
+}
+
+.ch-weekly-stat-card strong {
+    color: #292943;
+    font-size: 25px;
+    font-weight: 800
+}
+
+.ch-weekly-panel {
+    padding: 23px;
+    border: 1px solid #ece9f4;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 22px #34276d08
+}
+
+.ch-weekly-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px
+}
+
+.ch-weekly-panel-header h2 {
+    margin: 0;
+    color: #292943;
+    font-size: 18px
+}
+
+.ch-weekly-panel-header p {
+    margin: 6px 0 0;
+    color: #9696a9;
+    font-size: 12px
+}
+
+.ch-weekly-count {
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #f0ebff;
+    color: #7048d8;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap
+}
+
+.ch-weekly-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: min(450px, 100%);
+    height: 42px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    margin-bottom: 18px;
+    border: 1px solid #eae7f2;
+    border-radius: 10px;
+    color: #9994ad
+}
+
+.ch-weekly-search:focus-within {
+    border-color: #a58af0;
+    box-shadow: 0 0 0 3px #7d58e112
+}
+
+.ch-weekly-search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #292943;
+    font: 12px inherit
+}
+
+.ch-weekly-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #eeeaf5;
+    border-radius: 11px
+}
+
+.ch-weekly-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: left
+}
+
+.ch-weekly-table thead {
+    background: #f1edfc
+}
+
+.ch-weekly-table th {
+    padding: 14px 13px;
+    color: #696583;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap
+}
+
+.ch-weekly-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #f0eef5;
+    color: #6c6981;
+    font-size: 11px;
+    vertical-align: middle
+}
+
+.ch-weekly-table tbody tr:last-child td {
+    border-bottom: 0
+}
+
+.ch-weekly-table tbody tr:hover {
+    background: #fcfbff
+}
+
+.ch-weekly-course strong,
+.ch-weekly-date strong {
+    display: block;
+    color: #302e4a;
+    font-size: 11px
+}
+
+.ch-weekly-course small,
+.ch-weekly-date small {
+    display: block;
+    margin-top: 5px;
+    color: #9a97aa;
+    font-size: 10px
+}
+
+.ch-weekly-day-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 190px
+}
+
+.ch-weekly-day-pills span {
+    padding: 5px 7px;
+    border-radius: 6px;
+    background: #f2efff;
+    color: #7154c6;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: capitalize
+}
+
+.ch-weekly-day-pills.view span {
+    padding: 7px 10px;
+    font-size: 10px
+}
+
+.ch-weekly-number {
+    color: #393650;
+    font-size: 14px
+}
+
+.ch-weekly-actions {
+    display: flex;
+    gap: 6px
+}
+
+.ch-weekly-actions button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 8px;
+    background: #f1edff;
+    color: #7651df;
+    cursor: pointer
+}
+
+.ch-weekly-actions button:hover {
+    background: #7651df;
+    color: #fff
+}
+
+.ch-weekly-actions button.delete {
+    background: #fff0f1;
+    color: #d65b68
+}
+
+.ch-weekly-actions button.delete:hover {
+    background: #d65b68;
+    color: #fff
+}
+
+.ch-weekly-empty {
+    height: 160px;
+    padding: 25px !important;
+    color: #a18be8 !important;
+    text-align: center
+}
+
+.ch-weekly-empty h3 {
+    margin: 9px 0 5px;
+    color: #4c4965;
+    font-size: 13px
+}
+
+.ch-weekly-empty p {
+    margin: 0;
+    color: #a09eaf;
+    font-size: 11px
+}
+
+.ch-weekly-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: #211b3c70;
+    backdrop-filter: blur(5px)
+}
+
+.ch-weekly-modal {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 760px;
+    max-height: calc(100vh - 36px);
+    padding: 24px;
+    overflow-y: auto;
+    border: 1px solid #eeeaf6;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 20px 65px #211b3c35
+}
+
+.ch-weekly-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 21px
+}
+
+.ch-weekly-modal-header h2 {
+    margin: 0;
+    color: #292743;
+    font-size: 19px
+}
+
+.ch-weekly-modal-header p {
+    margin: 6px 0 0;
+    color: #9996a9;
+    font-size: 11px
+}
+
+.ch-weekly-close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 9px;
+    background: #f2f0f8;
+    color: #77738d;
+    cursor: pointer
+}
+
+.ch-weekly-close:hover {
+    background: #7651df;
+    color: #fff
+}
+
+.ch-weekly-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px
+}
+
+.ch-weekly-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin-bottom: 14px
+}
+
+.ch-weekly-field.full {
+    grid-column: 1/-1
+}
+
+.ch-weekly-field label {
+    color: #55516c;
+    font-size: 11px;
+    font-weight: 750
+}
+
+.ch-weekly-field input,
+.ch-weekly-field select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 12px;
+    border: 1px solid #e9e6f1;
+    border-radius: 9px;
+    outline: 0;
+    background: #fff;
+    color: #34314d;
+    font: 11px inherit
+}
+
+.ch-weekly-field input:focus,
+.ch-weekly-field select:focus {
+    border-color: #9b80ec;
+    box-shadow: 0 0 0 3px #7d58e112
+}
+
+.ch-weekly-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px
+}
+
+.ch-weekly-days button {
+    min-width: 53px;
+    padding: 9px 11px;
+    border: 1px solid #e9e5f4;
+    border-radius: 8px;
+    background: #fff;
+    color: #77738d;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: capitalize;
+    cursor: pointer
+}
+
+.ch-weekly-days button.selected {
+    border-color: #a58af0;
+    background: #f0ebff;
+    color: #7048d8
+}
+
+.ch-weekly-sessions-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 12px
+}
+
+.ch-weekly-sessions-heading h3 {
+    margin: 0;
+    color: #34314d;
+    font-size: 14px
+}
+
+.ch-weekly-sessions-heading p {
+    margin: 4px 0 0;
+    color: #9995a8;
+    font-size: 10px
+}
+
+.ch-weekly-add-session {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #f0ebff;
+    color: #7048d8;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer
+}
+
+.ch-weekly-session-list {
+    display: grid;
+    gap: 12px
+}
+
+.ch-weekly-session-card {
+    padding: 14px;
+    border: 1px solid #ebe7f4;
+    border-radius: 12px;
+    background: #fcfbff
+}
+
+.ch-weekly-session-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: #51417e;
+    font-size: 12px
+}
+
+.ch-weekly-session-card-head button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 7px;
+    background: #fff0f1;
+    color: #d65b68;
+    cursor: pointer
+}
+
+.ch-weekly-staff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    max-height: 160px;
+    overflow: auto;
+    padding: 2px
+}
+
+.ch-weekly-staff-grid label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid #eeeaf6;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer
+}
+
+.ch-weekly-staff-grid label.selected {
+    border-color: #a58af0;
+    background: #f6f2ff
+}
+
+.ch-weekly-staff-grid input {
+    width: 14px;
+    min-height: 0;
+    accent-color: #7651df
+}
+
+.ch-weekly-staff-grid label span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0
+}
+
+.ch-weekly-staff-grid strong {
+    overflow: hidden;
+    color: #3d3957;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.ch-weekly-staff-grid small {
+    overflow: hidden;
+    color: #9995a8;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.ch-weekly-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 20px
+}
+
+.ch-weekly-cancel,
+.ch-weekly-save,
+.ch-weekly-delete-btn {
+    min-height: 39px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer
+}
+
+.ch-weekly-cancel {
+    background: #f2f0f7;
+    color: #77738d
+}
+
+.ch-weekly-save {
+    background: linear-gradient(135deg, #8059eb, #6038d2);
+    color: #fff
+}
+
+.ch-weekly-delete-btn {
+    background: #d65b68;
+    color: #fff
+}
+
+.ch-weekly-view-modal {
+    max-width: 560px
+}
+
+.ch-weekly-view-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px
+}
+
+.ch-weekly-view-summary>div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #f8f7fc;
+    color: #8064d8
+}
+
+.ch-weekly-view-summary span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+}
+
+.ch-weekly-view-summary small {
+    color: #9290a4;
+    font-size: 9px
+}
+
+.ch-weekly-view-summary strong {
+    color: #393650;
+    font-size: 11px
+}
+
+.ch-weekly-view-subtitle {
+    margin: 18px 0 9px;
+    color: #393650;
+    font-size: 12px
+}
+
+.ch-weekly-view-session {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 11px;
+    margin-top: 7px;
+    border: 1px solid #eeeaf6;
+    border-radius: 9px
+}
+
+.ch-weekly-view-session strong {
+    color: #393650;
+    font-size: 11px
+}
+
+.ch-weekly-view-session span,
+.ch-weekly-view-session small {
+    color: #89859b;
+    font-size: 10px
+}
+
+.ch-weekly-delete-modal {
+    max-width: 410px;
+    text-align: center
+}
+
+.ch-weekly-delete-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    background: #fff0f1;
+    color: #d65b68
+}
+
+.ch-weekly-delete-modal h2 {
+    margin: 0;
+    color: #292743;
+    font-size: 18px
+}
+
+.ch-weekly-delete-modal p {
+    color: #8d899e;
+    font-size: 11px;
+    line-height: 1.6
+}
+
+.ch-weekly-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(390px, calc(100vw - 30px));
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #e8e5ef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 30px #251d4a24
+}
+
+.ch-weekly-toast.success {
+    color: #23956b
+}
+
+.ch-weekly-toast.error {
+    color: #d85d68
+}
+
+.ch-weekly-toast span {
+    flex: 1;
+    color: #48455f;
+    font-size: 11px;
+    font-weight: 650
+}
+
+.ch-weekly-toast button {
+    border: 0;
+    background: transparent;
+    color: #9692a5;
+    cursor: pointer
+}
+
+@media(max-width:1000px) {
+    .ch-weekly {
+        padding: 24px
+    }
+
+    .ch-weekly-stats {
+        gap: 11px
+    }
+}
+
+@media(max-width:700px) {
+    .ch-weekly {
+        padding: 20px 14px 45px
+    }
+
+    .ch-weekly-header {
+        align-items: flex-start;
+        flex-direction: column
+    }
+
+    .ch-weekly-primary-btn {
+        width: 100%
+    }
+
+    .ch-weekly-stats {
+        grid-template-columns: 1fr
+    }
+
+    .ch-weekly-panel {
+        padding: 15px 12px
+    }
+
+    .ch-weekly-form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .ch-weekly-field.full {
+        grid-column: auto
+    }
+
+    .ch-weekly-staff-grid {
+        grid-template-columns: 1fr
+    }
+
+    .ch-weekly-view-summary {
+        grid-template-columns: 1fr
+    }
+}
+
+@media(max-width:480px) {
+    .ch-weekly-heading h1 {
+        font-size: 23px
+    }
+
+    .ch-weekly-heading p {
+        font-size: 10px;
+        line-height: 1.5
+    }
+
+    .ch-weekly-title-icon {
+        width: 44px;
+        height: 44px
+    }
+
+    .ch-weekly-modal {
+        padding: 17px
+    }
+
+    .ch-weekly-modal-actions {
+        flex-direction: column-reverse
+    }
+
+    .ch-weekly-modal-actions button {
+        width: 100%
+    }
+
+    .ch-weekly-sessions-heading {
+        align-items: flex-start;
+        flex-direction: column
+    }
+}

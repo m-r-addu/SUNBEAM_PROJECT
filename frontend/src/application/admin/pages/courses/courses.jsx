@@ -2,6 +2,15 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/sidebar/sidebar";
 import { BookOpenText } from "lucide-react";
+import Decoration from "../../../../commoncomponents/footerdecoration/footerdecoration";
+
+import {
+    getAllCourses,
+    getCourseById,
+    addCourse,
+    updateCourse,
+    deleteCourse
+} from "../../../../services/admin/courseService";
 import {
     BookOpen,
     Plus,
@@ -82,9 +91,9 @@ export default function Courses() {
 
             setLoading(true);
 
-            const data = await request(`${API_URL}/all`);
+            const data = await getAllCourses();
 
-            setCourses(data.courses || []);
+            setCourses(data);
 
         } catch (error) {
 
@@ -112,11 +121,21 @@ export default function Courses() {
     const showMessage = (type, text) => {
 
         setMessage({ type, text });
+    };
 
-        setTimeout(() => {
+    // Automatically remove notification after 3.5 seconds
+
+    useEffect(() => {
+
+        if (!message) return;
+
+        const timer = setTimeout(() => {
             setMessage(null);
         }, 3500);
-    };
+
+        return () => clearTimeout(timer);
+
+    }, [message]);
 
     /* ================= ADD COURSE ================= */
 
@@ -135,11 +154,9 @@ export default function Courses() {
 
             setLoading(true);
 
-            const data = await request(
-                `${API_URL}/${courseId}`
-            );
+            const data = await getCourseById(courseId);
 
-            setSelectedCourse(data.course);
+            setSelectedCourse(data);
             setModal("view");
 
         } catch (error) {
@@ -188,7 +205,12 @@ export default function Courses() {
 
         event.preventDefault();
 
+        // Validate dates
+
         if (form.endDate < form.startDate) {
+
+            setModal(null);
+            setForm(initialForm);
 
             showMessage(
                 "error",
@@ -198,7 +220,12 @@ export default function Courses() {
             return;
         }
 
+        // Validate planned hours
+
         if (Number(form.totalPlannedHours) <= 0) {
+
+            setModal(null);
+            setForm(initialForm);
 
             showMessage(
                 "error",
@@ -214,29 +241,32 @@ export default function Courses() {
 
             const isEditing = modal === "edit";
 
-            const url = isEditing
-                ? `${API_URL}/${selectedCourse.course_id}`
-                : `${API_URL}/add`;
+            const courseData = {
+                course_name: form.courseName,
+                description: form.description,
+                start_date: form.startDate,
+                end_date: form.endDate,
+                total_planned_hours: Number(form.totalPlannedHours),
+                status: form.status
+            };
 
-            const data = await request(url, {
+            const data = isEditing
 
-                method: isEditing ? "PUT" : "POST",
+                ? await updateCourse(
+                    selectedCourse.course_id,
+                    courseData
+                )
 
-                body: JSON.stringify({
-                    course_name: form.courseName,
-                    description: form.description,
-                    start_date: form.startDate,
-                    end_date: form.endDate,
-                    total_planned_hours: Number(form.totalPlannedHours),
-                    status: form.status
-                })
+                : await addCourse(courseData);
 
-            });
+            // Close modal after successful operation
 
             setModal(null);
             setForm(initialForm);
 
             await fetchCourses();
+
+            // Show success notification
 
             showMessage(
                 "success",
@@ -248,6 +278,13 @@ export default function Courses() {
             );
 
         } catch (error) {
+
+            // Close modal even if operation fails
+
+            setModal(null);
+            setForm(initialForm);
+
+            // Show error notification
 
             showMessage("error", error.message);
 
@@ -271,9 +308,8 @@ export default function Courses() {
 
             setSaving(true);
 
-            const data = await request(
-                `${API_URL}/${selectedCourse.course_id}`,
-                { method: "DELETE" }
+            const data = await deleteCourse(
+                selectedCourse.course_id
             );
 
             setModal(null);
@@ -387,13 +423,17 @@ export default function Courses() {
 
                         <div>
 
-
                             <h1 className="ch-courses-gradient-text">
+
                                 <div className="ch-courses-title-icon">
-                                    <BookOpenText size={26} strokeWidth={2.8} />
+                                    <BookOpenText
+                                        size={26}
+                                        strokeWidth={2.8}
+                                    />
                                 </div>
 
                                 <span>Courses</span>
+
                             </h1>
 
                         </div>
@@ -407,29 +447,6 @@ export default function Courses() {
                         </button>
 
                     </div>
-
-
-                    {/* ================= NOTIFICATION ================= */}
-
-                    {message && (
-
-                        <div className={`ch-courses-message ${message.type}`}>
-
-                            {message.type === "success"
-                                ? <CheckCircle2 size={19} />
-                                : <AlertCircle size={19} />
-                            }
-
-                            <span>{message.text}</span>
-
-                            <button onClick={() => setMessage(null)}>
-                                <X size={17} />
-                            </button>
-
-                        </div>
-
-                    )}
-
 
                     {/* ================= STATISTICS ================= */}
 
@@ -489,7 +506,6 @@ export default function Courses() {
 
                     </div>
 
-
                     {/* ================= COURSES PANEL ================= */}
 
                     <div className="ch-courses-panel">
@@ -512,7 +528,6 @@ export default function Courses() {
                             </span>
 
                         </div>
-
 
                         {/* ================= FILTERS ================= */}
 
@@ -548,7 +563,6 @@ export default function Courses() {
                             </select>
 
                         </div>
-
 
                         {/* ================= TABLE ================= */}
 
@@ -710,7 +724,6 @@ export default function Courses() {
 
                     </div>
 
-
                     {/* ================= MODAL ================= */}
 
                     {modal && (
@@ -747,7 +760,6 @@ export default function Courses() {
                                     </button>
 
                                 </div>
-
 
                                 {/* ================= ADD / EDIT FORM ================= */}
 
@@ -897,7 +909,6 @@ export default function Courses() {
 
                                 )}
 
-
                                 {/* ================= VIEW DETAILS ================= */}
 
                                 {modal === "view" && selectedCourse && (
@@ -1013,7 +1024,6 @@ export default function Courses() {
 
                                 )}
 
-
                                 {/* ================= DELETE CONFIRMATION ================= */}
 
                                 {modal === "delete" && selectedCourse && (
@@ -1075,7 +1085,44 @@ export default function Courses() {
 
                     )}
 
+                    {/* ================= BOTTOM TOAST NOTIFICATION ================= */}
+
+                    {message && (
+
+                        <div
+                            className={`ch-courses-toast ${message.type}`}
+                            role="alert"
+                            aria-live="assertive"
+                        >
+
+                            <div className="ch-courses-toast-icon">
+
+                                {message.type === "success"
+                                    ? <CheckCircle2 size={21} />
+                                    : <AlertCircle size={21} />
+                                }
+
+                            </div>
+
+                            <span className="ch-courses-toast-text">
+                                {message.text}
+                            </span>
+
+                            <button
+                                className="ch-courses-toast-close"
+                                onClick={() => setMessage(null)}
+                                aria-label="Close notification"
+                            >
+                                <X size={18} />
+                            </button>
+
+                        </div>
+
+                    )}
+
                 </main>
+
+                <Decoration/>
 
             </div>
 

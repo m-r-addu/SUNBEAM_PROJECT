@@ -1,4 +1,7 @@
 .ch-courses {
+    position: relative;
+    z-index: 1;
+
 
     --course-primary: #7554df;
     --course-primary-dark: #6342cc;
@@ -653,6 +656,66 @@
 }
 
 
+<<<<<<< HEAD
+
+/* =========================================
+   BOTTOM TOAST NOTIFICATIONS
+========================================= */
+
+.ch-courses-toast {
+
+    position: fixed;
+    right: 28px;
+    bottom: 26px;
+    z-index: 99999 !important;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: min(420px, calc(100vw - 36px));
+    box-sizing: border-box;
+
+    padding: 15px 16px;
+
+    border: 1px solid transparent;
+    border-radius: 14px;
+
+    background: #ffffff;
+
+    box-shadow: 0 14px 38px rgba(31, 24, 70, 0.18);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    animation: ch-courses-toast-in 0.28s ease both;
+}
+
+
+/* SUCCESS NOTIFICATION */
+
+.ch-courses-toast.success {
+
+    color: #21845e;
+
+    border-color: #c9efdc;
+}
+
+
+/* ERROR NOTIFICATION */
+
+.ch-courses-toast.error {
+
+    color: #d7485a;
+
+    border-color: #ffd4db;
+}
+
+
+/* NOTIFICATION ICON */
+
+.ch-courses-toast-icon {
+=======
 /* ================= NOTIFICATION ================= */
 
 .ch-courses-message {
@@ -689,20 +752,101 @@
 }
 
 .ch-courses-message button {
+>>>>>>> 379a6f493d01233ac813e48744e08a6f04b52f9f
 
     display: grid;
     place-items: center;
 
+<<<<<<< HEAD
+    flex-shrink: 0;
+}
+
+
+/* NOTIFICATION TEXT */
+
+.ch-courses-toast-text {
+
+    flex: 1;
+
+    line-height: 1.45;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* CLOSE BUTTON */
+
+.ch-courses-toast-close {
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+
+    margin-left: auto;
+    padding: 0;
+
+    border: none;
+    border-radius: 8px;
+=======
     margin-left: auto;
 
     border: none;
+>>>>>>> 379a6f493d01233ac813e48744e08a6f04b52f9f
 
     background: transparent;
     color: inherit;
 
     cursor: pointer;
+<<<<<<< HEAD
+
+    transition: background 0.2s ease;
 }
 
+.ch-courses-toast-close:hover {
+
+    background: rgba(0, 0, 0, 0.06);
+}
+
+
+/* POPUP ANIMATION */
+
+@keyframes ch-courses-toast-in {
+
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .ch-courses-toast {
+
+        right: 12px;
+        bottom: 14px;
+
+        width: calc(100vw - 24px);
+    }
+
+}
+
+
+=======
+}
+
+>>>>>>> 379a6f493d01233ac813e48744e08a6f04b52f9f
 
 /* ================= MODAL ================= */
 

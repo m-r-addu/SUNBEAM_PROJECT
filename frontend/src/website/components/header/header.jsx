@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-
+import { getProfile } from "../../../services/common/authService";
 import {
   NavLink,
   Link,
@@ -50,6 +50,7 @@ function Header() {
      CHECK AUTHENTICATION
   ===================================== */
 
+
   useEffect(() => {
 
     const controller = new AbortController();
@@ -66,20 +67,10 @@ function Header() {
 
       try {
 
-        const response = await fetch(
-          "http://localhost:4444/api/profile",
-          {
-            method: "GET",
-
-            headers: {
-              Authorization: `Bearer ${token}`
-            },
-
-            signal: controller.signal
-          }
+        const { response, data } = await getProfile(
+          token,
+          controller.signal
         );
-
-        const data = await response.json();
 
         if (response.ok && data.success) {
 
@@ -97,6 +88,7 @@ function Header() {
       } catch (error) {
 
         if (error.name !== "AbortError") {
+
           console.error(
             "Authentication check failed:",
             error
@@ -118,6 +110,7 @@ function Header() {
     return () => controller.abort();
 
   }, [location.pathname]);
+
 
 
   /* =====================================
@@ -379,18 +372,10 @@ function Header() {
 
         <Link
           to="/login"
-          className="login-btn"
-          onClick={() => setMenuOpen(false)}
-        >
-          Login
-        </Link>
-
-        <Link
-          to="/register"
           className="register-btn"
           onClick={() => setMenuOpen(false)}
         >
-          Register
+          Login
         </Link>
 
       </>

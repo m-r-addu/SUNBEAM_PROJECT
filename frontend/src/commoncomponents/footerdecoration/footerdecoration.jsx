@@ -1,4 +1,5 @@
 import { useId } from "react";
+import "./footerdecoration.css";
 
 export default function Decoration({
     className = "",

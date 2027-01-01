@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Decoration from "../../../../commoncomponents/footerdecoration/footerdecoration";
+import {
+    getAdminDashboard,
+    getAllTeachingLogs
+} from "../../../../services/admin/dashboardService";
 
 import {
     Users,
@@ -44,6 +48,7 @@ export default function Dashboard() {
        FETCH ADMIN DASHBOARD
     ========================================= */
 
+
     useEffect(() => {
 
         const token = localStorage.getItem("token");
@@ -53,27 +58,12 @@ export default function Dashboard() {
             return;
         }
 
-        const headers = {
-            Authorization: `Bearer ${token}`
-        };
-
+        // Fetch dashboard statistics
         const fetchDashboard = async () => {
 
             try {
 
-                const response = await fetch(
-                    "http://localhost:4444/api/dashboard/admin",
-                    { headers }
-                );
-
-                const data = await response.json();
-
-                if (!response.ok || !data.success) {
-                    throw new Error(data.message);
-                }
-
-                const result = data.dashboard;
-                console.log(result);
+                const result = await getAdminDashboard();
 
                 const totalCourses =
                     Number(result.total_courses) || 0;
@@ -96,15 +86,10 @@ export default function Dashboard() {
 
                 setStats({
 
-                    activeStaff:
-                        Number(result.active_staff) || 0,
-
+                    activeStaff: Number(result.active_staff) || 0,
                     totalCourses,
-
                     ongoingCourses,
-
                     upcomingCourses,
-
                     completedCourses,
 
                     totalSchedules:
@@ -132,65 +117,36 @@ export default function Dashboard() {
 
             } catch (error) {
 
-                console.error(
-                    "Dashboard API error:",
-                    error
-                );
+                console.error("Dashboard API error:", error);
 
             }
 
         };
 
-        /* =========================================
-           FETCH RECENT TEACHING LOGS
-        ========================================= */
 
+        // Fetch recent teaching logs
         const fetchRecentLogs = async () => {
 
             try {
 
-                const response = await fetch(
-                    "http://localhost:4444/api/logs/all",
-                    { headers }
-                );
+                const result = await getAllTeachingLogs();
 
-                const data = await response.json();
-
-                if (!response.ok || !data.success) {
-                    throw new Error(data.message);
-                }
-
-                const result = data.logs || [];
-
-                setLogs(
-
-                    Array.isArray(result)
-                        ? [...result]
-                            .sort(
-                                (a, b) =>
-                                    new Date(b.submitted_at) -
-                                    new Date(a.submitted_at)
-                            )
-                            .slice(0, 4)
-                        : []
-
-                );
+                setLogs(result);
 
             } catch (error) {
 
-                console.error(
-                    "Teaching logs API error:",
-                    error
-                );
+                console.error("Teaching logs API error:", error);
 
             }
 
         };
+
 
         fetchDashboard();
         fetchRecentLogs();
 
     }, [navigate]);
+
 
     /* =========================================
        STATISTICS CARDS
@@ -680,7 +636,7 @@ export default function Dashboard() {
 
                 </main>
 
-                <Decoration/>
+                <Decoration />
 
 
 

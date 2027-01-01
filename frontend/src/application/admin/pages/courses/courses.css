@@ -656,7 +656,6 @@
 }
 
 
-<<<<<<< HEAD
 
 /* =========================================
    BOTTOM TOAST NOTIFICATIONS
@@ -715,49 +714,10 @@
 /* NOTIFICATION ICON */
 
 .ch-courses-toast-icon {
-=======
-/* ================= NOTIFICATION ================= */
-
-.ch-courses-message {
-
-    display: flex;
-    align-items: center;
-
-    gap: 10px;
-
-    padding: 13px 16px;
-
-    margin-bottom: 20px;
-
-    border-radius: 10px;
-
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.ch-courses-message.success {
-
-    color: #25835f;
-    background: #e5f8ef;
-
-    border: 1px solid #c7efdc;
-}
-
-.ch-courses-message.error {
-
-    color: #d7485a;
-    background: #fff0f2;
-
-    border: 1px solid #ffd4db;
-}
-
-.ch-courses-message button {
->>>>>>> 379a6f493d01233ac813e48744e08a6f04b52f9f
 
     display: grid;
     place-items: center;
 
-<<<<<<< HEAD
     flex-shrink: 0;
 }
 
@@ -791,17 +751,11 @@
 
     border: none;
     border-radius: 8px;
-=======
-    margin-left: auto;
-
-    border: none;
->>>>>>> 379a6f493d01233ac813e48744e08a6f04b52f9f
 
     background: transparent;
     color: inherit;
 
     cursor: pointer;
-<<<<<<< HEAD
 
     transition: background 0.2s ease;
 }
@@ -843,10 +797,6 @@
 }
 
 
-=======
-}
-
->>>>>>> 379a6f493d01233ac813e48744e08a6f04b52f9f
 
 /* ================= MODAL ================= */
 

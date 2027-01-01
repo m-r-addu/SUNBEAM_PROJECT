@@ -37,12 +37,9 @@ function App() {
         <Route path="/app" element={<AppController />} />
         <Route path="/app/admin/dashboard" element={<AdminDashboard />}/>
         <Route path="/app/admin/courses" element={<AdminCourses />}/>
-<<<<<<< HEAD
         <Route path="/app/admin/modules" element={<AdminModules />}/>
         <Route path="/app/admin/staff" element={<AdminStaff />}/>
         <Route path="/app/admin/daily-schedule" element={<AdminDailySchedule />}/>
-=======
->>>>>>> 379a6f493d01233ac813e48744e08a6f04b52f9f
       </Routes>
     </>
   );

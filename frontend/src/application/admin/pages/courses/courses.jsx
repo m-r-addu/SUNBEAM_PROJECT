@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/sidebar/sidebar";
@@ -12,7 +11,6 @@ import {
     updateCourse,
     deleteCourse
 } from "../../../../services/admin/courseService";
-
 import {
     BookOpen,
     Plus,
@@ -29,6 +27,8 @@ import {
 } from "lucide-react";
 
 import "./courses.css";
+
+const API_URL = "http://localhost:4444/api/course";
 
 const initialForm = {
     courseName: "",
@@ -55,6 +55,33 @@ export default function Courses() {
     const [form, setForm] = useState(initialForm);
 
     const [message, setMessage] = useState(null);
+
+    /* ================= AUTH HEADERS ================= */
+
+    const getHeaders = () => ({
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+    });
+
+    /* ================= API REQUEST ================= */
+
+    const request = async (url, options = {}) => {
+
+        const response = await fetch(url, {
+            ...options,
+            headers: getHeaders()
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+            throw new Error(
+                data.message || "Something went wrong"
+            );
+        }
+
+        return data;
+    };
 
     /* ================= GET ALL COURSES ================= */
 
@@ -384,12 +411,10 @@ export default function Courses() {
                             d="M1200 0 H800 C690 10 640 80 520 105 C390 135 290 90 180 140 C100 175 45 225 0 250 V0 Z"
                             fill="#eae5ff"
                         />
-
                         <path
                             d="M1200 0 H930 C830 15 765 85 640 105 C520 125 435 115 340 145 C250 175 180 220 120 260 C260 180 340 180 460 175 C650 170 750 95 880 70 C1000 45 1090 60 1200 35 Z"
                             fill="#eae5ff"
                         />
-
                     </svg>
 
                     {/* ================= HEADER ================= */}
@@ -564,12 +589,10 @@ export default function Courses() {
 
                                         <tr>
                                             <td colSpan="6">
-
                                                 <div className="ch-courses-empty">
                                                     <div className="ch-courses-spinner" />
                                                     <p>Loading courses...</p>
                                                 </div>
-
                                             </td>
                                         </tr>
 

@@ -83,6 +83,7 @@ const removeUploadedFiles = (files = []) => {
 // Access: Staff only
 // =====================================================
 
+
 router.post(
     "/add",
     authenticate,
@@ -100,8 +101,11 @@ router.post(
 
         const staff_id = req.user.user_id;
 
+        let connection;
+
         try {
 
+            // Validate required fields
             if (
                 !scheduleId ||
                 !topicsCovered ||
@@ -116,6 +120,7 @@ router.post(
                 });
             }
 
+            // Validate actual session timing
             if (actualStartTime >= actualEndTime) {
                 return res.status(400).json({
                     success: false,
@@ -123,32 +128,54 @@ router.post(
                 });
             }
 
+            // Validate completed hours
             if (
                 !Number.isFinite(Number(hoursCompleted)) ||
-                Number(hoursCompleted) < 0
+                Number(hoursCompleted) <= 0
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Hours completed must be a valid non-negative number"
+                    message: "Hours completed must be a valid positive number"
                 });
             }
 
-            const [schedules] = await db.query(
-                `SELECT schedule_id
+            connection = await db.getConnection();
+
+            await connection.beginTransaction();
+
+            // Check schedule ownership and lock the schedule
+            const [schedules] = await connection.query(
+                `SELECT schedule_id, status
                  FROM schedules
                  WHERE schedule_id = ?
-                 AND staff_id = ?`,
+                 AND staff_id = ?
+                 FOR UPDATE`,
                 [scheduleId, staff_id]
             );
 
             if (schedules.length === 0) {
+
+                await connection.rollback();
+
                 return res.status(404).json({
                     success: false,
                     message: "Schedule not found or not assigned to you"
                 });
             }
 
-            const [result] = await db.query(
+            // Only scheduled sessions can receive a new log
+            if (schedules[0].status !== "scheduled") {
+
+                await connection.rollback();
+
+                return res.status(400).json({
+                    success: false,
+                    message: "Teaching log can only be created for scheduled sessions"
+                });
+            }
+
+            // Create teaching log
+            const [result] = await connection.query(
                 `INSERT INTO teaching_logs
                 (
                     schedule_id,
@@ -172,14 +199,30 @@ router.post(
                 ]
             );
 
+            // Mark this schedule as completed
+            await connection.query(
+                `UPDATE schedules
+                 SET status = 'completed'
+                 WHERE schedule_id = ?
+                 AND staff_id = ?`,
+                [scheduleId, staff_id]
+            );
+
+            await connection.commit();
+
             return res.status(201).json({
                 success: true,
-                message: "Teaching log submitted successfully",
+                message: "Teaching log submitted and schedule marked completed",
                 log_id: result.insertId,
-                status: "pending"
+                status: "pending",
+                schedule_status: "completed"
             });
 
         } catch (error) {
+
+            if (connection) {
+                await connection.rollback();
+            }
 
             console.log(error);
 
@@ -195,9 +238,16 @@ router.post(
                 message: "Failed to submit teaching log",
                 error: error.message
             });
+
+        } finally {
+
+            if (connection) {
+                connection.release();
+            }
         }
     }
 );
+
 
 
 // =====================================================
@@ -668,7 +718,7 @@ router.delete(
                     message: "Attachments can only be managed for approved teaching logs"
                 });
             }
-            
+
             await db.query(
                 `DELETE FROM teaching_log_attachments
                  WHERE attachment_id = ?

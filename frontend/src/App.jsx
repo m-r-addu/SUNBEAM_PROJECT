@@ -19,6 +19,7 @@ import AdminTeachingLog from "./application/admin/pages/teachingLogs/teachingLog
 import AdminSettings from "./application/admin/pages/settings/settings";
 import StaffDashbaord from "./application/staff/pages/dashboard/dashboard";
 import StaffSchedule from "./application/staff/pages/schedule/schedule";
+import StaffTeachingLogs from "./application/staff/pages/teachinglogs/teachingLogs";
 
 
 function App() {
@@ -50,6 +51,7 @@ function App() {
         <Route path="/app/admin/settings" element={<AdminSettings />}/>
         <Route path="/app/staff/dashboard" element={<StaffDashbaord />}/>
         <Route path="/app/staff/schedules" element={<StaffSchedule />}/>
+        <Route path="/app/staff/teaching-logs" element={<StaffTeachingLogs />}/>
 
 
       </Routes>
